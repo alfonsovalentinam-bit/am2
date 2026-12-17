@@ -1,0 +1,1733 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Análisis Matemático II — Planificador Estratégico 2do Parcial</title>
+
+  <!-- Google Fonts: Inter + JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            slatebg: '#0B1120',
+            surface: '#111827',
+            surface2: '#1E293B',
+            accent: '#38BDF8',
+            violetp: '#A78BFA',
+            amberp: '#F59E0B',
+            emerald: '#10B981',
+            rosep: '#F43F5E',
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- KaTeX CSS & JS -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Scrollbar limpio */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    .dark ::-webkit-scrollbar-track { background: #0B1120; }
+    .dark ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
+    ::-webkit-scrollbar-track { background: #F1F5F9; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
+
+    /* Giro 3D para Flashcards */
+    .perspective-1200 { perspective: 1200px; }
+    .flashcard-inner {
+      position: relative;
+      width: 100%;
+      min-height: 350px;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+    }
+    .flashcard-inner.is-flipped { transform: rotateY(180deg); }
+    .flashcard-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .flashcard-back { transform: rotateY(180deg); }
+
+    /* Ajustes KaTeX */
+    .katex-display {
+      margin: 0.65rem 0 !important;
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding-bottom: 4px;
+    }
+    .katex { font-size: 1.03em; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up { animation: fadeUp 0.22s ease-out forwards; }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-900 dark:bg-[#0B1120] dark:text-slate-100 flex flex-col lg:flex-row transition-colors duration-200">
+
+  <!-- ==================== SIDEBAR ESCRITORIO ==================== -->
+  <aside class="hidden lg:flex lg:flex-col lg:w-72 bg-white dark:bg-[#111827] border-r border-slate-200 dark:border-slate-800 fixed inset-y-0 left-0 z-30 justify-between">
+    <div class="p-5 overflow-y-auto">
+      <!-- Logo / Título -->
+      <div class="flex items-center justify-between mb-6">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-violet-500/15 border border-violet-500/30 flex items-center justify-center text-violet-600 dark:text-violet-400 font-mono font-bold text-lg">
+            $\nabla$
+          </div>
+          <div>
+            <h1 class="font-bold text-sm tracking-tight leading-tight">Análisis Mat. II</h1>
+            <p class="text-[11px] font-mono text-slate-500 dark:text-slate-400">Estrategia 2P · 2026–27</p>
+          </div>
+        </div>
+        <button onclick="toggleTheme()" title="Cambiar tema" class="p-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition">
+          <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
+          <i data-lucide="moon" class="w-4 h-4 block dark:hidden"></i>
+        </button>
+      </div>
+
+      <!-- Navegación Principal -->
+      <nav class="space-y-1" id="desktop-nav">
+        <button data-tab="dashboard" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition">
+          <i data-lucide="layout-dashboard" class="w-4 h-4"></i><span>Resumen</span>
+        </button>
+        <button data-tab="schedule" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition">
+          <i data-lucide="calendar-range" class="w-4 h-4"></i><span>Cronograma & Calendario</span>
+        </button>
+        <button data-tab="syllabus" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition">
+          <i data-lucide="book-open-check" class="w-4 h-4"></i><span>Temario (9 Unidades)</span>
+        </button>
+        <button data-tab="flashcards" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition">
+          <i data-lucide="layers" class="w-4 h-4"></i><span>Flashcards</span>
+          <span id="nav-fc-badge" class="ml-auto text-[11px] font-mono font-semibold px-2 py-0.5 rounded-full bg-violet-500/15 text-violet-600 dark:text-violet-300">40</span>
+        </button>
+        <button data-tab="exams" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition">
+          <i data-lucide="file-check-2" class="w-4 h-4"></i><span>Modelos de Examen</span>
+        </button>
+        <button data-tab="pomodoro" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition">
+          <i data-lucide="timer" class="w-4 h-4"></i><span>Pomodoro</span>
+          <span id="sidebar-pomo-badge" class="ml-auto text-[11px] font-mono text-amber-600 dark:text-amber-400">25:00</span>
+        </button>
+        <button data-tab="formulas" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition">
+          <i data-lucide="sigma" class="w-4 h-4"></i><span>Machete de Fórmulas</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- Respaldo y Reset -->
+    <div class="p-4 border-t border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/50 space-y-2">
+      <div class="flex gap-2">
+        <button onclick="exportData()" class="flex-1 flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-sky-400 text-xs font-medium transition">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i> Exportar
+        </button>
+        <label class="flex-1 flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-sky-400 text-xs font-medium transition cursor-pointer">
+          <i data-lucide="upload" class="w-3.5 h-3.5"></i> Importar
+          <input type="file" accept=".json" class="hidden" onchange="importData(event)" />
+        </label>
+      </div>
+      <button onclick="openResetModal()" class="w-full flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 transition">
+        <i data-lucide="rotate-ccw" class="w-3 h-3"></i> Reiniciar progreso
+      </button>
+    </div>
+  </aside>
+
+  <!-- ==================== BARRA SUPERIOR MÓVIL ==================== -->
+  <header class="lg:hidden sticky top-0 z-30 bg-white/95 dark:bg-[#111827]/95 backdrop-blur border-b border-slate-200 dark:border-slate-800 px-4 py-3 flex items-center justify-between">
+    <div class="flex items-center gap-2.5">
+      <div class="w-8 h-8 rounded-lg bg-violet-500/15 border border-violet-500/30 flex items-center justify-center text-violet-500 font-mono font-bold text-sm">$\nabla$</div>
+      <div>
+        <h1 class="font-bold text-sm leading-tight">Análisis Mat. II</h1>
+        <p class="text-[10px] font-mono text-slate-500 dark:text-slate-400">Foco 2do Parcial</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-1.5">
+      <button onclick="switchTab('pomodoro')" class="px-2.5 py-1.5 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-400 text-xs font-mono font-semibold" id="mobile-pomo-badge">25:00</button>
+      <button onclick="switchTab('formulas')" class="p-2 rounded-lg bg-violet-500/15 text-violet-600 dark:text-violet-400"><i data-lucide="sigma" class="w-4 h-4"></i></button>
+      <button onclick="toggleTheme()" class="p-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+        <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
+        <i data-lucide="moon" class="w-4 h-4 block dark:hidden"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== CONTENIDO PRINCIPAL ==================== -->
+  <main class="flex-1 lg:ml-72 pb-24 lg:pb-12">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8">
+
+      <!-- ==================== 1. RESUMEN (DASHBOARD) ==================== -->
+      <section id="tab-dashboard" class="tab-section space-y-6 animate-fade-up">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div>
+            <span class="inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider px-2.5 py-1 rounded-full bg-violet-500/15 text-violet-600 dark:text-violet-300 font-semibold mb-2">
+              <i data-lucide="flame" class="w-3.5 h-3.5"></i> Estrategia Asimétrica · Prioridad 2do Parcial
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Panel de Control</h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">17 Dic 2026 → 23 Feb 2027 · 10 semanas optimizadas para dominar la teoría y práctica del 2do Parcial.</p>
+          </div>
+          <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 text-xs font-mono text-slate-600 dark:text-slate-300 self-start sm:self-auto">
+            <i data-lucide="calendar" class="w-3.5 h-3.5 text-sky-500"></i>
+            <span id="today-date-label">Cargando...</span>
+          </div>
+        </div>
+
+        <!-- 3 Cuentas Regresivas en Vivo -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="countdown-grid"></div>
+
+        <!-- Indicador Visual: Estrategia Asimétrica de Tiempo (25% vs 75%) -->
+        <div class="bg-white dark:bg-[#111827] rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+            <div>
+              <h3 class="font-bold text-base">Estrategia Asimétrica de Tiempo (Pre-Final: 17 Dic – 9 Feb)</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Bloque ágil/express para el 1er Parcial y 3x más tiempo dedicado al 2do Parcial y sus demostraciones.</p>
+            </div>
+            <span class="font-mono text-xs font-semibold px-3 py-1 rounded-full bg-violet-500/15 text-violet-600 dark:text-violet-300 self-start">~25% vs ~75%</span>
+          </div>
+          <div class="w-full h-9 rounded-xl overflow-hidden flex border border-slate-200 dark:border-slate-700 font-mono text-[11px] font-bold">
+            <div class="w-[25%] bg-sky-500/85 text-white flex items-center justify-center px-2 truncate" title="17 Dic – 3 Ene (2,5 sem)">
+              1P Express · 25%
+            </div>
+            <div class="w-[50%] bg-violet-600/90 text-white flex items-center justify-center px-2 truncate" title="4 Ene – 3 Feb (4,5 sem)">
+              2P Práctica + Teoría · 50%
+            </div>
+            <div class="w-[25%] bg-rose-500/90 text-white flex items-center justify-center px-2 truncate" title="4 Feb – 9 Feb (1 sem)">
+              Teoría Crítica 2P · 25%
+            </div>
+          </div>
+          <div class="flex flex-wrap justify-between text-[11px] text-slate-500 dark:text-slate-400 mt-2 font-mono">
+            <span>17 Dic – 3 Ene (U1–U4)</span>
+            <span>4 Ene – 3 Feb (U5–U9 + Demos)</span>
+            <span>4 Feb – 9 Feb (Consolidación Teórica 2P)</span>
+          </div>
+        </div>
+
+        <!-- Hoja de Ruta Visual (4 Fases) -->
+        <div class="bg-white dark:bg-[#111827] rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6">
+          <h3 class="font-bold text-base mb-4">Hoja de Ruta — 4 Fases</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3.5">
+            <div class="p-4 rounded-xl bg-sky-500/10 border border-sky-500/25">
+              <div class="flex items-center justify-between text-xs font-mono font-bold text-sky-600 dark:text-sky-400 mb-1">
+                <span>FASE 1</span><span>2,5 sem</span>
+              </div>
+              <p class="font-bold text-sm">1er Parcial Express</p>
+              <p class="text-xs text-slate-600 dark:text-slate-400 mt-1">17 Dic – 3 Ene · U1 a U4 + 1 simulacro express.</p>
+            </div>
+            <div class="p-4 rounded-xl bg-violet-500/10 border border-violet-500/25">
+              <div class="flex items-center justify-between text-xs font-mono font-bold text-violet-600 dark:text-violet-400 mb-1">
+                <span>FASE 2</span><span>4,5 sem</span>
+              </div>
+              <p class="font-bold text-sm">2do Parcial Intensivo</p>
+              <p class="text-xs text-slate-600 dark:text-slate-400 mt-1">4 Ene – 3 Feb · U5–U9 Práctica + Teoría Profunda.</p>
+            </div>
+            <div class="p-4 rounded-xl bg-rose-500/10 border border-rose-500/25">
+              <div class="flex items-center justify-between text-xs font-mono font-bold text-rose-600 dark:text-rose-400 mb-1">
+                <span>FASE 3</span><span>1 sem</span>
+              </div>
+              <p class="font-bold text-sm">Consolidación Teórica 2P</p>
+              <p class="text-xs text-slate-600 dark:text-slate-400 mt-1">4 Feb – 9 Feb · Demostraciones, hipótesis y simulacros 2P.</p>
+            </div>
+            <div class="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/25">
+              <div class="flex items-center justify-between text-xs font-mono font-bold text-emerald-600 dark:text-emerald-400 mb-1">
+                <span>FASE 4</span><span>2 sem</span>
+              </div>
+              <p class="font-bold text-sm">Simulacros de Final</p>
+              <p class="text-xs text-slate-600 dark:text-slate-400 mt-1">10 Feb – 23 Feb · Finales integradores y bitácora.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 6 Métricas en Tiempo Real -->
+        <div class="grid grid-cols-2 lg:grid-cols-3 gap-4">
+          <div class="bg-white dark:bg-[#111827] rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5">
+            <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Progreso Global Temario</span>
+            <p id="m-global" class="font-mono text-2xl sm:text-3xl font-bold mt-1">0%</p>
+            <div class="w-full h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full mt-2 overflow-hidden">
+              <div id="m-global-bar" class="h-full bg-sky-500 rounded-full transition-all" style="width:0%"></div>
+            </div>
+          </div>
+
+          <div class="bg-white dark:bg-[#111827] rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5">
+            <span class="text-xs font-medium text-sky-600 dark:text-sky-400">1er Parcial (U1–U4)</span>
+            <p id="m-1p" class="font-mono text-2xl sm:text-3xl font-bold mt-1">0%</p>
+            <div class="w-full h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full mt-2 overflow-hidden">
+              <div id="m-1p-bar" class="h-full bg-sky-500 rounded-full transition-all" style="width:0%"></div>
+            </div>
+          </div>
+
+          <div class="bg-white dark:bg-[#111827] rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5">
+            <span class="text-xs font-medium text-violet-600 dark:text-violet-400">2do Parcial Práctica (U5–U9)</span>
+            <p id="m-2p-prac" class="font-mono text-2xl sm:text-3xl font-bold mt-1">0%</p>
+            <div class="w-full h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full mt-2 overflow-hidden">
+              <div id="m-2p-prac-bar" class="h-full bg-violet-500 rounded-full transition-all" style="width:0%"></div>
+            </div>
+          </div>
+
+          <div class="bg-white dark:bg-[#111827] rounded-2xl border border-rose-500/30 dark:border-rose-500/30 p-4 sm:p-5">
+            <span class="text-xs font-semibold text-rose-600 dark:text-rose-400">🔥 2P Teoría & Demos (U5–U9)</span>
+            <p id="m-2p-teo" class="font-mono text-2xl sm:text-3xl font-bold mt-1">0%</p>
+            <div class="w-full h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full mt-2 overflow-hidden">
+              <div id="m-2p-teo-bar" class="h-full bg-rose-500 rounded-full transition-all" style="width:0%"></div>
+            </div>
+          </div>
+
+          <div class="bg-white dark:bg-[#111827] rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5">
+            <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Flashcards Dominadas</span>
+            <p id="m-fc" class="font-mono text-2xl sm:text-3xl font-bold mt-1">0 / 40</p>
+            <p id="m-fc-sub" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">0 para repasar</p>
+          </div>
+
+          <div class="bg-white dark:bg-[#111827] rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5">
+            <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Simulacros Completados</span>
+            <p id="m-exams" class="font-mono text-2xl sm:text-3xl font-bold mt-1">0 / 12</p>
+            <p id="m-pomo-sub" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">0 pomodoros totales</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 2. CRONOGRAMA & CALENDARIO ==================== -->
+      <section id="tab-schedule" class="tab-section hidden space-y-6 animate-fade-up">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div>
+            <p class="text-xs font-mono uppercase tracking-wider text-violet-500 font-semibold">10 Semanas Rebalanceadas</p>
+            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Cronograma & Calendario</h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Inicio temprano del 2do Parcial el 4 de enero y semana dedicada 70% a demostraciones del 4 al 9 de febrero.</p>
+          </div>
+          <div class="inline-flex bg-white dark:bg-[#111827] p-1 rounded-xl border border-slate-200 dark:border-slate-800 self-start">
+            <button id="btn-sched-weeks" onclick="toggleScheduleView('weeks')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-violet-600 text-white transition">Plan Semanal</button>
+            <button id="btn-sched-cal" onclick="toggleScheduleView('calendar')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-500 dark:text-slate-400 transition">Calendario Dic–Feb</button>
+          </div>
+        </div>
+
+        <!-- Vista Plan Semanal -->
+        <div id="schedule-weeks-view" class="space-y-4"></div>
+
+        <!-- Vista Calendario Mensual -->
+        <div id="schedule-calendar-view" class="hidden bg-white dark:bg-[#111827] rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+            <div class="flex flex-wrap gap-2">
+              <button onclick="selectCalendarMonth(2026, 11)" data-cal-m="2026-11" class="cal-m-btn px-3.5 py-2 rounded-xl text-xs font-semibold border transition">Diciembre 2026</button>
+              <button onclick="selectCalendarMonth(2027, 0)" data-cal-m="2027-0" class="cal-m-btn px-3.5 py-2 rounded-xl text-xs font-semibold border transition">Enero 2027</button>
+              <button onclick="selectCalendarMonth(2027, 1)" data-cal-m="2027-1" class="cal-m-btn px-3.5 py-2 rounded-xl text-xs font-semibold border transition">Febrero 2027</button>
+            </div>
+            <span class="text-xs text-slate-500 dark:text-slate-400">Hacé clic en un día para ver el foco y guardar notas.</span>
+          </div>
+
+          <div class="grid grid-cols-7 gap-1.5 sm:gap-2 text-center text-[11px] font-mono font-semibold text-slate-500 uppercase mb-2">
+            <div>Lun</div><div>Mar</div><div>Mié</div><div>Jue</div><div>Vie</div><div>Sáb</div><div>Dom</div>
+          </div>
+          <div id="calendar-grid" class="grid grid-cols-7 gap-1.5 sm:gap-2"></div>
+
+          <div class="flex flex-wrap gap-3 mt-5 pt-4 border-t border-slate-200 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400">
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span> 1P Express</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> Fiestas</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-violet-500"></span> 2P Práctica + Teoría</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> 2P Teoría Crítica</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Simulacros / Metas</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 3. TEMARIO (9 UNIDADES) ==================== -->
+      <section id="tab-syllabus" class="tab-section hidden space-y-6 animate-fade-up">
+        <div>
+          <p class="text-xs font-mono uppercase tracking-wider text-rose-500 font-semibold">Seguimiento Diferenciado</p>
+          <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Temario de las 9 Unidades</h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">El Bloque II (U5–U9) añade la casilla obligatoria de <strong class="text-rose-500">Demostración / Hipótesis</strong>.</p>
+        </div>
+
+        <!-- Calculadora de Ritmo Inteligente hacia el 9 de Febrero -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div class="bg-white dark:bg-[#111827] rounded-2xl border border-slate-200 dark:border-slate-800 p-5">
+            <p class="text-xs font-mono uppercase text-sky-500 font-bold mb-1">Bloque I · 1er Parcial (U1–U4)</p>
+            <p id="pace-1p-main" class="text-lg font-bold">0% completado</p>
+            <p id="pace-1p-sub" class="text-xs text-slate-500 dark:text-slate-400 mt-1"></p>
+          </div>
+          <div class="bg-white dark:bg-[#111827] rounded-2xl border border-violet-500/30 p-5">
+            <p class="text-xs font-mono uppercase text-violet-500 font-bold mb-1">Bloque II · 2do Parcial (U5–U9)</p>
+            <p id="pace-2p-main" class="text-lg font-bold">0% completado</p>
+            <p id="pace-2p-sub" class="text-xs text-slate-500 dark:text-slate-400 mt-1"></p>
+          </div>
+          <div class="bg-white dark:bg-[#111827] rounded-2xl border border-rose-500/30 p-5">
+            <p class="text-xs font-mono uppercase text-rose-500 font-bold mb-1">🔥 Ritmo hacia Meta 9 Feb</p>
+            <p id="pace-demos-main" class="text-lg font-bold">Calculando...</p>
+            <p id="pace-demos-sub" class="text-xs text-slate-500 dark:text-slate-400 mt-1"></p>
+          </div>
+        </div>
+
+        <!-- Bloque I -->
+        <div class="space-y-3">
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-1 rounded-lg bg-sky-500/15 text-sky-600 dark:text-sky-400 font-mono text-xs font-bold">BLOQUE I</span>
+            <h3 class="font-bold text-lg">Primer Parcial (U1 a U4 — Ritmo Express)</h3>
+          </div>
+          <div id="syllabus-block-1" class="space-y-3"></div>
+        </div>
+
+        <!-- Bloque II -->
+        <div class="space-y-3 pt-4">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-600 dark:text-rose-400 font-mono text-xs font-bold">BLOQUE II · PRIORIDAD MÁXIMA</span>
+            <h3 class="font-bold text-lg">Segundo Parcial (U5 a U9 — Alta Complejidad + Demostraciones)</h3>
+          </div>
+          <div id="syllabus-block-2" class="space-y-3"></div>
+        </div>
+      </section>
+
+      <!-- ==================== 4. FLASHCARDS (40 TARJETAS) ==================== -->
+      <section id="tab-flashcards" class="tab-section hidden space-y-5 animate-fade-up">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div>
+            <p class="text-xs font-mono uppercase tracking-wider text-violet-500 font-semibold">Estudio Activo · KaTeX</p>
+            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Flashcards (40 Tarjetas)</h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">26 tarjetas enfocadas en Teoría, Demostraciones, Hipótesis y Trampas del 2do Parcial. Presioná <kbd class="px-1.5 py-0.5 text-[11px] font-mono bg-slate-200 dark:bg-slate-800 rounded">Espacio</kbd> para girar.</p>
+          </div>
+          <button onclick="openNewFcModal()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-sm font-semibold transition self-start sm:self-auto">
+            <i data-lucide="plus" class="w-4 h-4"></i> Nueva Flashcard
+          </button>
+        </div>
+
+        <!-- Barra de Filtros -->
+        <div class="bg-white dark:bg-[#111827] rounded-2xl border border-slate-200 dark:border-slate-800 p-4 space-y-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-only-2p-theory" onclick="toggleOnly2PTheory()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border transition bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/30 hover:bg-rose-500/20">
+              🔥 Solo Teoría 2do Parcial
+            </button>
+            <select id="fc-filter-unit" onchange="applyFcFilters()" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium">
+              <option value="all">Todas las Unidades (U1–U9)</option>
+              <option value="U1">U1 — Topología y Límites</option>
+              <option value="U2">U2 — Diferenciabilidad y Cadena</option>
+              <option value="U3">U3 — Gradiente, Taylor y Extremos</option>
+              <option value="U4">U4 — EDO</option>
+              <option value="U5">U5 — Integrales Múltiples y Jacobiano</option>
+              <option value="U6">U6 — Integrales de Línea y Conservativos</option>
+              <option value="U7">U7 — Teorema de Green</option>
+              <option value="U8">U8 — Superficies e Integrales de Flujo</option>
+              <option value="U9">U9 — Teoremas de Stokes y Gauss</option>
+            </select>
+            <select id="fc-filter-status" onchange="applyFcFilters()" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium">
+              <option value="all">Todos los estados</option>
+              <option value="new">Pendientes</option>
+              <option value="again">Otra vez</option>
+              <option value="doubt">Dudosa</option>
+              <option value="mastered">Dominada</option>
+            </select>
+            <button onclick="shuffleFc()" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold flex items-center gap-1.5 transition">
+              <i data-lucide="shuffle" class="w-3.5 h-3.5"></i> Mezclar
+            </button>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="flex-1 h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+              <div id="fc-progress-bar" class="h-full bg-violet-500 rounded-full transition-all" style="width:0%"></div>
+            </div>
+            <span id="fc-counter" class="text-xs font-mono font-semibold text-slate-500 dark:text-slate-400">0 / 0</span>
+          </div>
+        </div>
+
+        <!-- Visor 3D -->
+        <div id="fc-stage" class="max-w-3xl mx-auto">
+          <div class="perspective-1200 cursor-pointer select-none" onclick="flipFc()">
+            <div id="fc-inner" class="flashcard-inner">
+              <!-- Frente -->
+              <div class="flashcard-face bg-white dark:bg-[#111827] rounded-3xl border border-slate-200 dark:border-slate-700 shadow-lg p-6 sm:p-8">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2">
+                    <span id="fc-unit-tag" class="text-xs font-mono font-bold px-2.5 py-1 rounded-lg bg-violet-500/15 text-violet-600 dark:text-violet-300">U5</span>
+                    <span id="fc-2p-tag" class="hidden text-[11px] font-bold px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-600 dark:text-rose-400">🔥 Teoría 2P</span>
+                  </div>
+                  <span id="fc-status-tag" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500">Pendiente</span>
+                </div>
+                <div class="my-6 text-center">
+                  <p class="text-[11px] font-mono uppercase tracking-widest text-slate-400 mb-3">Pregunta / Hipótesis / Demostración</p>
+                  <div id="fc-front" class="text-base sm:text-xl font-semibold leading-relaxed"></div>
+                </div>
+                <div class="text-center text-xs text-slate-400 flex items-center justify-center gap-1.5">
+                  <i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i> Tocá para ver la respuesta rigurosa
+                </div>
+              </div>
+
+              <!-- Dorso -->
+              <div class="flashcard-face flashcard-back bg-white dark:bg-[#111827] rounded-3xl border-2 border-violet-500/50 shadow-lg p-6 sm:p-8">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-mono font-bold px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">Respuesta</span>
+                  <span id="fc-back-unit" class="text-xs font-mono text-slate-400">U5</span>
+                </div>
+                <div id="fc-back" class="my-4 text-sm sm:text-base leading-relaxed overflow-y-auto max-h-64 pr-1"></div>
+                <p class="text-center text-[11px] text-slate-400">Clasificá tu dominio abajo</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-5 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div class="flex gap-2">
+              <button onclick="prevFc()" class="px-4 py-2.5 rounded-xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-700 text-xs font-semibold hover:border-sky-400 transition">← Anterior</button>
+              <button onclick="nextFc()" class="px-4 py-2.5 rounded-xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-700 text-xs font-semibold hover:border-sky-400 transition">Siguiente →</button>
+            </div>
+            <div class="flex flex-wrap justify-center gap-2">
+              <button onclick="rateFc('again')" class="px-3.5 py-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-600 dark:text-rose-400 text-xs font-bold border border-rose-500/30 transition">Otra vez</button>
+              <button onclick="rateFc('doubt')" class="px-3.5 py-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-600 dark:text-amber-400 text-xs font-bold border border-amber-500/30 transition">Dudosa</button>
+              <button onclick="rateFc('mastered')" class="px-3.5 py-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-600 dark:text-emerald-400 text-xs font-bold border border-emerald-500/30 transition">Dominada ✓</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="fc-empty" class="hidden bg-white dark:bg-[#111827] rounded-2xl border border-slate-200 dark:border-slate-800 p-10 text-center">
+          <p class="font-bold text-base">No hay flashcards con ese filtro</p>
+          <p class="text-xs text-slate-500 mt-1">Probá cambiar la unidad o el estado.</p>
+        </div>
+      </section>
+
+      <!-- ==================== 5. MODELOS DE EXAMEN & BITÁCORA ==================== -->
+      <section id="tab-exams" class="tab-section hidden space-y-6 animate-fade-up">
+        <div>
+          <p class="text-xs font-mono uppercase tracking-wider text-emerald-500 font-semibold">Simulacros Estratégicos</p>
+          <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Modelos de Examen & Bitácora</h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">12 simulacros distribuidos estratégicamente: 2 de 1P, 4 de 2P Práctica, 2 de Teoría/Demos 2P y 4 Finales Integradores.</p>
+        </div>
+
+        <!-- Cronómetro de Simulacro -->
+        <div class="bg-white dark:bg-[#111827] rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+          <div>
+            <p class="text-xs font-mono uppercase font-bold text-amber-500 mb-1">Cronómetro de Simulacro</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Elegí duración y resolvé sin apuntes bajo presión real.</p>
+            <div class="flex gap-2 mt-3">
+              <button onclick="setExamTimer(90)" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-amber-500/20 text-xs font-mono font-semibold">90 min</button>
+              <button onclick="setExamTimer(120)" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-amber-500/20 text-xs font-mono font-semibold">120 min</button>
+              <button onclick="setExamTimer(150)" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-amber-500/20 text-xs font-mono font-semibold">150 min</button>
+            </div>
+          </div>
+          <div class="flex flex-col sm:flex-row items-center gap-4">
+            <div id="exam-timer-display" class="font-mono text-4xl sm:text-5xl font-bold px-6 py-3 rounded-2xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 tabular-nums">02:00:00</div>
+            <div class="flex gap-2">
+              <button id="exam-timer-btn" onclick="toggleExamTimer()" class="px-5 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-sm font-semibold transition">Iniciar</button>
+              <button onclick="resetExamTimer()" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-medium border border-slate-200 dark:border-slate-700">Reiniciar</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 12 Slots de Examen -->
+        <div class="bg-white dark:bg-[#111827] rounded-2xl border border-slate-200 dark:border-slate-800 p-5">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="font-bold text-base">Registro de Simulacros (12 Slots)</h3>
+            <span id="exams-done-badge" class="font-mono text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-500">0 / 12</span>
+          </div>
+          <div id="exam-slots-list" class="space-y-2.5"></div>
+        </div>
+
+        <!-- Bitácora de Errores Típicos -->
+        <div class="bg-white dark:bg-[#111827] rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6">
+          <h3 class="font-bold text-base mb-1">Bitácora de Errores Típicos (Trampas del 2do Parcial)</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Pre-cargada con las trampas más frecuentes en finales. Agregá los tuyos al corregir simulacros.</p>
+
+          <form onsubmit="addErrorLog(event)" class="grid grid-cols-1 md:grid-cols-12 gap-2.5 mb-5 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800">
+            <select id="err-unit" class="md:col-span-2 px-3 py-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono">
+              <option value="U1">U1</option><option value="U2">U2</option><option value="U3">U3</option><option value="U4">U4</option>
+              <option value="U5" selected>U5</option><option value="U6">U6</option><option value="U7">U7</option><option value="U8">U8</option><option value="U9">U9</option>
+            </select>
+            <input id="err-what" required placeholder="Error o trampa detectada..." class="md:col-span-4 px-3 py-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+            <input id="err-fix" required placeholder="Regla de oro para evitarlo..." class="md:col-span-4 px-3 py-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+            <button type="submit" class="md:col-span-2 px-3 py-2 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold transition">+ Agregar</button>
+          </form>
+
+          <div id="error-log-container" class="space-y-2.5"></div>
+        </div>
+      </section>
+
+      <!-- ==================== 6. POMODORO ==================== -->
+      <section id="tab-pomodoro" class="tab-section hidden space-y-6 animate-fade-up">
+        <div>
+          <p class="text-xs font-mono uppercase tracking-wider text-amber-500 font-semibold">Foco Profundo</p>
+          <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Temporizador Pomodoro</h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Registrá bloques por categoría para comprobar que el 2do Parcial recibe la prioridad planificada.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="lg:col-span-2 bg-white dark:bg-[#111827] rounded-3xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 text-center">
+            <!-- Selector de Categoría -->
+            <div class="flex flex-wrap justify-center gap-2 mb-5">
+              <button onclick="setPomoTag('1P')" data-ptag="1P" class="ptag-btn px-3.5 py-1.5 rounded-xl text-xs font-bold border transition">1P Express</button>
+              <button onclick="setPomoTag('2P Práctica')" data-ptag="2P Práctica" class="ptag-btn px-3.5 py-1.5 rounded-xl text-xs font-bold border transition">2P Práctica</button>
+              <button onclick="setPomoTag('2P Teoría')" data-ptag="2P Teoría" class="ptag-btn px-3.5 py-1.5 rounded-xl text-xs font-bold border transition">🔥 2P Teoría</button>
+            </div>
+
+            <!-- Modos -->
+            <div class="flex flex-wrap justify-center gap-2 mb-6">
+              <button onclick="setPomoPreset(25, false)" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-mono font-semibold hover:border-amber-400 border border-transparent">25 / 5</button>
+              <button onclick="setPomoPreset(50, false)" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-mono font-semibold hover:border-amber-400 border border-transparent">50 / 10</button>
+              <button onclick="setPomoPreset(5, true)" class="px-3 py-1.5 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-xs font-mono font-semibold">Descanso 5m</button>
+              <div class="flex items-center gap-1">
+                <input type="number" id="pomo-custom-min" min="1" max="180" value="40" class="w-16 px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono text-center" />
+                <button onclick="applyCustomPomo()" class="px-2.5 py-1.5 rounded-lg bg-slate-200 dark:bg-slate-700 text-xs font-semibold">Aplicar</button>
+              </div>
+            </div>
+
+            <p id="pomo-status-label" class="text-xs font-mono uppercase tracking-widest text-amber-500 mb-2">Bloque de Estudio · 2P Teoría</p>
+            <div id="pomo-big-display" class="font-mono text-6xl sm:text-7xl font-extrabold tabular-nums my-4">25:00</div>
+
+            <div class="flex justify-center gap-3 mt-6">
+              <button id="pomo-toggle-btn" onclick="togglePomodoro()" class="px-8 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm transition">Iniciar</button>
+              <button onclick="resetPomodoro()" class="px-5 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold">Reiniciar</button>
+            </div>
+          </div>
+
+          <!-- Estadísticas por Categoría -->
+          <div class="bg-white dark:bg-[#111827] rounded-3xl border border-slate-200 dark:border-slate-800 p-6 flex flex-col justify-between">
+            <div>
+              <h3 class="font-bold text-base mb-1">Bloques Completados</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mb-5">Distribución acumulada de tu tiempo de estudio.</p>
+              <div class="space-y-3">
+                <div class="p-3.5 rounded-xl bg-sky-500/10 border border-sky-500/20 flex items-center justify-between">
+                  <span class="text-xs font-semibold text-sky-600 dark:text-sky-400">1P Express</span>
+                  <span id="pomo-cnt-1p" class="font-mono text-lg font-bold">0</span>
+                </div>
+                <div class="p-3.5 rounded-xl bg-violet-500/10 border border-violet-500/20 flex items-center justify-between">
+                  <span class="text-xs font-semibold text-violet-600 dark:text-violet-400">2P Práctica</span>
+                  <span id="pomo-cnt-2p-prac" class="font-mono text-lg font-bold">0</span>
+                </div>
+                <div class="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/20 flex items-center justify-between">
+                  <span class="text-xs font-semibold text-rose-600 dark:text-rose-400">🔥 2P Teoría</span>
+                  <span id="pomo-cnt-2p-teo" class="font-mono text-lg font-bold">0</span>
+                </div>
+              </div>
+            </div>
+            <p class="text-[11px] text-slate-500 mt-5 text-center font-mono">Guardado automáticamente</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 7. MACHETE DE FÓRMULAS ==================== -->
+      <section id="tab-formulas" class="tab-section hidden space-y-6 animate-fade-up">
+        <div>
+          <p class="text-xs font-mono uppercase tracking-wider text-violet-500 font-semibold">Referencia Maestra · KaTeX</p>
+          <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Machete de Fórmulas & Teoremas</h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Cuadro comparativo maestro de los 4 Teoremas Integrales del 2do Parcial + resumen de fórmulas clave.</p>
+        </div>
+
+        <!-- Cuadro Comparativo Maestro de los 4 Teoremas del 2do Parcial -->
+        <div class="bg-white dark:bg-[#111827] rounded-2xl border border-violet-500/30 p-5 overflow-x-auto">
+          <h3 class="font-bold text-base mb-3 flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded bg-rose-500/15 text-rose-500 text-xs font-mono">CLAVE 2P</span>
+            Cuadro Comparativo Maestro — Los 4 Teoremas Integrales
+          </h3>
+          <table class="w-full text-left border-collapse min-w-[780px] text-xs">
+            <thead>
+              <tr class="border-b border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 font-mono uppercase text-[11px]">
+                <th class="py-2.5 pr-3">Teorema</th>
+                <th class="py-2.5 px-3">Ecuación</th>
+                <th class="py-2.5 px-3">Dim.</th>
+                <th class="py-2.5 px-3">Hipótesis Exactas</th>
+                <th class="py-2.5 px-3">Orientación</th>
+                <th class="py-2.5 pl-3 text-rose-500">Trampa Típica</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+              <tr>
+                <td class="py-3 pr-3 font-bold text-sky-500">TFL (Línea)</td>
+                <td class="py-3 px-3">$\int_C \nabla f \cdot d\vec{r} = f(B)-f(A)$</td>
+                <td class="py-3 px-3 font-mono">1D en $\mathbb{R}^n$</td>
+                <td class="py-3 px-3">$f \in C^1$ en abierto que contiene a $C$ suave a trozos.</td>
+                <td class="py-3 px-3">De $A$ (inicio) a $B$ (fin).</td>
+                <td class="py-3 pl-3">Asumir $\vec{F}=\nabla f$ solo por $\operatorname{rot}\vec{F}=\vec{0}$ sin verificar dominio simplemente conexo.</td>
+              </tr>
+              <tr>
+                <td class="py-3 pr-3 font-bold text-emerald-500">Green</td>
+                <td class="py-3 px-3">$\oint_{\partial D} (P\,dx+Q\,dy) = \iint_D (Q'_x-P'_y)\,dA$</td>
+                <td class="py-3 px-3 font-mono">1D $\leftrightarrow$ 2D</td>
+                <td class="py-3 px-3">$P,Q \in C^1$ en abierto que contiene a $D$ compacto con frontera $\partial D$ suave a trozos.</td>
+                <td class="py-3 px-3">Positiva: región $D$ siempre a la <strong>izquierda</strong> (antihoraria exterior, horaria huecos).</td>
+                <td class="py-3 pl-3">Aplicar Green cuando hay una singularidad (ej. $(0,0)$) dentro de $D$ sin excluirla con un circulito.</td>
+              </tr>
+              <tr>
+                <td class="py-3 pr-3 font-bold text-violet-500">Stokes</td>
+                <td class="py-3 px-3">$\oint_{\partial S} \vec{F}\cdot d\vec{r} = \iint_S (\nabla\times\vec{F})\cdot d\vec{S}$</td>
+                <td class="py-3 px-3 font-mono">1D $\leftrightarrow$ 2D en $\mathbb{R}^3$</td>
+                <td class="py-3 px-3">$\vec{F}\in C^1$ en abierto que contiene a $S$ orientable, suave a trozos, con borde $\partial S$.</td>
+                <td class="py-3 px-3">Regla de la mano derecha: pulgar en $\check{n}$, dedos siguen $\partial S$.</td>
+                <td class="py-3 pl-3">Errar el signo de $\check{n}$ o aplicar a una superficie cerrada sin notar que $\partial S = \emptyset$ (da $0$).</td>
+              </tr>
+              <tr>
+                <td class="py-3 pr-3 font-bold text-amber-500">Gauss (Div.)</td>
+                <td class="py-3 px-3">$\iint_{\partial V} \vec{F}\cdot d\vec{S} = \iiint_V (\nabla\cdot\vec{F})\,dV$</td>
+                <td class="py-3 px-3 font-mono">2D $\leftrightarrow$ 3D</td>
+                <td class="py-3 px-3">$\vec{F}\in C^1$ en abierto que contiene al sólido compacto $V$ con frontera cerrada $\partial V$.</td>
+                <td class="py-3 px-3">Normal $\check{n}$ siempre <strong>saliente</strong> (hacia afuera de $V$).</td>
+                <td class="py-3 pl-3">Olvidar restar el flujo de la "tapa" artificial al cerrar una superficie abierta, o ignorar singularidad en $(0,0,0)$.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Tarjetas de Fórmulas Rápidas -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm" id="formulas-cards">
+          <div class="bg-white dark:bg-[#111827] rounded-2xl border border-slate-200 dark:border-slate-800 p-5">
+            <h4 class="font-mono text-xs font-bold text-violet-500 uppercase mb-2">Jacobianos Fundamentales (U5)</h4>
+            <p>• Polares: $x=r\cos\theta,\; y=r\operatorname{sen}\theta \implies |J| = r$</p>
+            <p class="mt-1.5">• Cilíndricas: $x=r\cos\theta,\; y=r\operatorname{sen}\theta,\; z=z \implies |J| = r$</p>
+            <p class="mt-1.5">• Esféricas: $x=\rho\operatorname{sen}\varphi\cos\theta,\; y=\rho\operatorname{sen}\varphi\operatorname{sen}\theta,\; z=\rho\cos\varphi \implies |J| = \rho^2\operatorname{sen}\varphi$</p>
+          </div>
+          <div class="bg-white dark:bg-[#111827] rounded-2xl border border-slate-200 dark:border-slate-800 p-5">
+            <h4 class="font-mono text-xs font-bold text-violet-500 uppercase mb-2">Identidades Vectoriales & Área con Green (U6–U9)</h4>
+            <p>• $\nabla \times (\nabla f) = \vec{0}$ (todo campo conservativo $C^2$ es irrotacional)</p>
+            <p class="mt-1.5">• $\nabla \cdot (\nabla \times \vec{F}) = 0$ (todo rotor $C^2$ es solenoidal)</p>
+            <p class="mt-1.5">• Área por Green: $A(D) = \frac{1}{2}\oint_{\partial D^+} (x\,dy - y\,dx)$</p>
+          </div>
+          <div class="bg-white dark:bg-[#111827] rounded-2xl border border-slate-200 dark:border-slate-800 p-5">
+            <h4 class="font-mono text-xs font-bold text-sky-500 uppercase mb-2">1er Parcial Express (U1–U3)</h4>
+            <p>• Plano tangente: $z = z_0 + f'_x(P_0)(x-x_0) + f'_y(P_0)(y-y_0)$</p>
+            <p class="mt-1.5">• Derivada direccional (dif.): $f'_{\check{v}}(P_0) = \nabla f(P_0)\cdot \check{v}$</p>
+            <p class="mt-1.5">• Hessiano 2D: $H = f''_{xx}f''_{yy} - (f''_{xy})^2$ &nbsp;|&nbsp; Lagrange: $\nabla f = \lambda \nabla g$</p>
+          </div>
+          <div class="bg-white dark:bg-[#111827] rounded-2xl border border-slate-200 dark:border-slate-800 p-5">
+            <h4 class="font-mono text-xs font-bold text-emerald-500 uppercase mb-2">Superficies Parametrizadas & Flujo (U8)</h4>
+            <p>• Normal fundamental: $\vec{N} = \vec{\sigma}'_u \times \vec{\sigma}'_v$</p>
+            <p class="mt-1.5">• Integral escalar: $\iint_S f\,dS = \iint_D f(\vec{\sigma}(u,v))\,\|\vec{\sigma}'_u \times \vec{\sigma}'_v\|\,du\,dv$</p>
+            <p class="mt-1.5">• Integral de flujo: $\iint_S \vec{F}\cdot d\vec{S} = \iint_D \vec{F}(\vec{\sigma}(u,v))\cdot (\vec{\sigma}'_u \times \vec{\sigma}'_v)\,du\,dv$</p>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- ==================== NAVEGACIÓN INFERIOR MÓVIL ==================== -->
+  <nav class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-[#111827]/95 backdrop-blur border-t border-slate-200 dark:border-slate-800 px-1 py-1.5 flex justify-around">
+    <button data-tab="dashboard" class="m-nav-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-lg text-[10px] font-medium"><i data-lucide="layout-dashboard" class="w-4 h-4"></i><span>Resumen</span></button>
+    <button data-tab="schedule" class="m-nav-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-lg text-[10px] font-medium"><i data-lucide="calendar-range" class="w-4 h-4"></i><span>Plan</span></button>
+    <button data-tab="syllabus" class="m-nav-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-lg text-[10px] font-medium"><i data-lucide="book-open-check" class="w-4 h-4"></i><span>Temario</span></button>
+    <button data-tab="flashcards" class="m-nav-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-lg text-[10px] font-medium"><i data-lucide="layers" class="w-4 h-4"></i><span>Cards</span></button>
+    <button data-tab="exams" class="m-nav-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-lg text-[10px] font-medium"><i data-lucide="file-check-2" class="w-4 h-4"></i><span>Modelos</span></button>
+  </nav>
+
+  <!-- ==================== MODALES ==================== -->
+  <!-- Modal Nueva Flashcard -->
+  <div id="modal-new-fc" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-[#111827] rounded-3xl border border-slate-200 dark:border-slate-700 max-w-xl w-full p-6 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-bold text-lg">Nueva Flashcard</h3>
+        <button onclick="closeModal('modal-new-fc')" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form onsubmit="saveNewFc(event)" class="space-y-4">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 mb-1">Unidad</label>
+            <select id="new-fc-unit" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono">
+              <option value="U1">U1</option><option value="U2">U2</option><option value="U3">U3</option><option value="U4">U4</option>
+              <option value="U5">U5</option><option value="U6">U6</option><option value="U7">U7</option><option value="U8">U8</option><option value="U9" selected>U9</option>
+            </select>
+          </div>
+          <div class="flex items-end pb-2">
+            <label class="inline-flex items-center gap-2 text-xs font-semibold cursor-pointer">
+              <input type="checkbox" id="new-fc-2p" checked class="accent-rose-500 w-4 h-4" />
+              <span>🔥 Teoría 2do Parcial</span>
+            </label>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-500 mb-1">Frente (soporta LaTeX $...$)</label>
+          <textarea id="new-fc-front" required rows="2" oninput="previewNewFc()" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm"></textarea>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-500 mb-1">Dorso (soporta LaTeX $...$ y $$...$$)</label>
+          <textarea id="new-fc-back" required rows="3" oninput="previewNewFc()" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm"></textarea>
+        </div>
+        <div class="p-3.5 rounded-xl bg-violet-500/10 border border-violet-500/20">
+          <p class="text-[11px] font-mono uppercase text-violet-500 font-bold mb-1">Vista previa KaTeX</p>
+          <div id="new-fc-prev-f" class="text-sm font-semibold mb-1"></div>
+          <div id="new-fc-prev-b" class="text-xs text-slate-500 dark:text-slate-300"></div>
+        </div>
+        <div class="flex justify-end gap-2">
+          <button type="button" onclick="closeModal('modal-new-fc')" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold">Cancelar</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-violet-600 text-white text-xs font-bold">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Nota de Día -->
+  <div id="modal-day-note" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-[#111827] rounded-3xl border border-slate-200 dark:border-slate-700 max-w-md w-full p-6">
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <p id="day-note-tag" class="text-xs font-mono font-bold text-violet-500 uppercase"></p>
+          <h3 id="day-note-title" class="font-bold text-lg"></h3>
+        </div>
+        <button onclick="closeModal('modal-day-note')" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <textarea id="day-note-text" rows="4" placeholder="Objetivos, demostraciones o ejercicios para este día..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm mb-4"></textarea>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeModal('modal-day-note')" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold">Cerrar</button>
+        <button onclick="saveDayNote()" class="px-5 py-2 rounded-xl bg-violet-600 text-white text-xs font-bold">Guardar Nota</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Confirmar Reset (sin usar confirm()) -->
+  <div id="modal-reset" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-[#111827] rounded-3xl border border-rose-500/40 max-w-sm w-full p-6 text-center">
+      <h3 class="font-bold text-lg text-rose-500 mb-2">¿Reiniciar todo el progreso?</h3>
+      <p class="text-xs text-slate-500 dark:text-slate-400 mb-5">Se borrarán tus checkboxes, notas, simulacros y pomodoros guardados en este navegador.</p>
+      <div class="flex justify-center gap-2">
+        <button onclick="closeModal('modal-reset')" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold">Cancelar</button>
+        <button onclick="confirmResetProgress()" class="px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold">Sí, reiniciar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-20 lg:bottom-6 right-4 sm:right-6 z-50 hidden bg-slate-900 dark:bg-white text-white dark:text-slate-950 text-xs font-semibold px-4 py-3 rounded-xl shadow-xl"></div>
+
+  <!-- ==================== SCRIPT PRINCIPAL ==================== -->
+  <script>
+    const STORAGE_KEY = 'am2_study_planner_v2';
+
+    const TARGET_DATES = [
+      { id: 'd1', label: 'Cierre Temario & Teoría 2P', date: new Date('2027-02-09T00:00:00'), sub: '9 de Febrero 2027', color: 'violet' },
+      { id: 'd2', label: 'Simulacros / 2da Fecha', date: new Date('2027-02-16T00:00:00'), sub: '16 de Febrero 2027', color: 'amber' },
+      { id: 'd3', label: 'Examen Final', date: new Date('2027-02-23T00:00:00'), sub: '23 de Febrero 2027', color: 'rose' }
+    ];
+
+    // 10 SEMANAS REBALANCEADAS
+    const WEEKS_DATA = [
+      {
+        id: 'w1', num: 'Semana 1', dates: '17–23 Dic', tag: '1P Express', tone: 'sky',
+        title: 'U1 completa + inicio U2',
+        tasks: [
+          'U1: Topología, dominio, límites dobles y continuidad',
+          'U2: Derivadas parciales, diferenciabilidad y plano tangente'
+        ]
+      },
+      {
+        id: 'w2', num: 'Semana 2', dates: '24–30 Dic', tag: 'Fiestas · 1P Express', tone: 'amber',
+        title: '24–25 Dic liviano + cierre U2 y U3 completa',
+        tasks: [
+          '24–25 Dic: Descanso estratégico / flashcards livianas',
+          'Cierre U2: Regla de la cadena y Teorema de la Función Implícita',
+          'U3: Gradiente, derivada direccional, Taylor, extremos y Lagrange'
+        ]
+      },
+      {
+        id: 'w3', num: 'Semana 3', dates: '31 Dic–6 Ene', tag: 'Cambio de Bloque', tone: 'violet',
+        title: 'Año Nuevo + U4 (EDO) + inicio temprano de 2do Parcial (U5)',
+        tasks: [
+          '31 Dic–1 Ene: Descanso',
+          '2–3 Ene: U4 (EDO) + Simulacro Express 1er Parcial',
+          '4–6 Ene: Inicio temprano 2do Parcial — U5 (Integrales Dobles y Polares)'
+        ]
+      },
+      {
+        id: 'w4', num: 'Semana 4', dates: '7–13 Ene', tag: '2P Práctica + Teoría', tone: 'violet',
+        title: 'U5 completa + Teoría Profunda U5',
+        tasks: [
+          'U5 Práctica: Integrales Triples, Cilíndricas, Esféricas y aplicaciones',
+          '🔥 Teoría U5: Teorema de Fubini, significado geométrico y demostración del Jacobiano'
+        ]
+      },
+      {
+        id: 'w5', num: 'Semana 5', dates: '14–20 Ene', tag: '2P Práctica + Teoría', tone: 'violet',
+        title: 'U6 completa + Teoría Profunda U6',
+        tasks: [
+          'U6 Práctica: Curvas, campos vectoriales, integrales de línea, campos conservativos y potencial',
+          '🔥 Teoría U6: TFL, equivalencias de campo conservativo, dominio simplemente conexo y contraejemplo en (0,0)'
+        ]
+      },
+      {
+        id: 'w6', num: 'Semana 6', dates: '21–27 Ene', tag: '2P Práctica + Teoría', tone: 'violet',
+        title: 'U7 (Green) + inicio U8 + Teoría Profunda U7',
+        tasks: [
+          'U7 Práctica: Teorema de Green y regiones múltiplemente conexas',
+          'U8 Inicio: Superficies parametrizadas, vector normal e integrales de superficie escalares',
+          '🔥 Teoría U7: Demostración de Green en región elemental y orientación positiva'
+        ]
+      },
+      {
+        id: 'w7', num: 'Semana 7', dates: '28 Ene–3 Feb', tag: '2P Teoría Crítica', tone: 'rose',
+        title: 'Cierre U8 (Flujo) + U9 (Stokes y Gauss) + Teoría Profunda U8–U9',
+        tasks: [
+          'U8 Cierre: Integrales de flujo y orientación de superficies',
+          'U9 Práctica: Teorema de Stokes, Teorema de Gauss/Divergencia, irrotacionales y solenoidales',
+          '🔥 Teoría U8–U9: Hipótesis rigurosas, tapas cerradas y extracción de singularidades'
+        ]
+      },
+      {
+        id: 'w8', num: 'Semana 8', dates: '4–9 Feb · Meta 9 Feb', tag: '2P Teoría Crítica', tone: 'rose',
+        title: 'SEMANA DEDICADA A TEORÍA DEL 2DO PARCIAL (70% Teoría / 30% Práctica)',
+        tasks: [
+          '🔥 70% Teoría: Demostraciones escritas, hipótesis exactas y oral simulado (U5–U9)',
+          '30% Práctica: Ejercicios integradores de Green, Stokes y Gauss',
+          '2 Simulacros completos de 2do Parcial (Práctica + Teoría)'
+        ]
+      },
+      {
+        id: 'w9', num: 'Semana 9', dates: '10–16 Feb · Meta 16 Feb', tag: 'Final', tone: 'emerald',
+        title: 'Simulacros de Final cronometrados + Bitácora',
+        tasks: [
+          'Simulacros de Final completos (1P + 2P) bajo cronómetro',
+          'Cierre de huecos en Bitácora de Errores y repaso de demostraciones 2P'
+        ]
+      },
+      {
+        id: 'w10', num: 'Semana 10', dates: '17–23 Feb · Meta 23 Feb', tag: 'Final', tone: 'emerald',
+        title: 'Puesta a punto final y descanso estratégico',
+        tasks: [
+          'Últimos simulacros bajo presión de tiempo',
+          'Repaso del cuadro comparativo de teoremas vectoriales y flashcards de hipótesis críticas',
+          'Descanso estratégico el día previo al Final (23 Feb)'
+        ]
+      }
+    ];
+
+    // TEMARIO 9 UNIDADES (BLOQUE I: U1-U4 | BLOQUE II: U5-U9)
+    const SYLLABUS = [
+      // Bloque I
+      { id: 'U1', block: 1, title: 'U1 — Topología, Dominio, Límites y Continuidad', topics: [
+        { id: 'u1_1', name: 'Espacio métrico, topología y dominio de campos escalares' },
+        { id: 'u1_2', name: 'Límites dobles (iterados, radiales, polares, acotación) y continuidad' }
+      ]},
+      { id: 'U2', block: 1, title: 'U2 — Derivadas Parciales, Diferenciabilidad, Cadena e Implícita', topics: [
+        { id: 'u2_1', name: 'Derivadas parciales, Schwarz, diferenciabilidad y plano tangente' },
+        { id: 'u2_2', name: 'Regla de la cadena y Teorema de la Función Implícita' }
+      ]},
+      { id: 'U3', block: 1, title: 'U3 — Gradiente, Taylor, Extremos y Lagrange', topics: [
+        { id: 'u3_1', name: 'Derivada direccional, propiedades del gradiente y Polinomio de Taylor' },
+        { id: 'u3_2', name: 'Extremos relativos (Hessiano), condicionados (Lagrange) y absolutos' }
+      ]},
+      { id: 'U4', block: 1, title: 'U4 — Ecuaciones Diferenciales Ordinarias (EDO)', topics: [
+        { id: 'u4_1', name: 'EDO de 1er orden (variables separables, lineales, exactas) y trayectorias ortogonales' },
+        { id: 'u4_2', name: 'EDO lineales de 2do orden (homogéneas y coeficientes indeterminados)' }
+      ]},
+      // Bloque II (Alta Complejidad + 3ra casilla Demostración/Hipótesis)
+      { id: 'U5', block: 2, title: 'U5 — Integrales Múltiples, Fubini y Jacobiano', topics: [
+        { id: 'u5_1', name: 'Integrales dobles, Teorema de Fubini y cambio de orden de integración' },
+        { id: 'u5_2', name: 'Cambio de variables y Jacobiano en polares, cilíndricas y esféricas' },
+        { id: 'u5_3', name: 'Integrales triples y aplicaciones físicas (masa, centro de masa, volumen)' }
+      ]},
+      { id: 'U6', block: 2, title: 'U6 — Integrales de Línea y Campos Conservativos', topics: [
+        { id: 'u6_1', name: 'Integrales de línea escalares y vectoriales (trabajo) e independencia de parametrización' },
+        { id: 'u6_2', name: 'Teorema Fundamental de Integrales de Línea (TFL) y función potencial' },
+        { id: 'u6_3', name: 'Equivalencias de campo conservativo, dominio simplemente conexo y contraejemplo en (0,0)' }
+      ]},
+      { id: 'U7', block: 2, title: 'U7 — Teorema de Green', topics: [
+        { id: 'u7_1', name: 'Teorema de Green en regiones elementales (demostración y orientación positiva)' },
+        { id: 'u7_2', name: 'Green en regiones múltiplemente conexas (huecos) y cálculo de áreas' }
+      ]},
+      { id: 'U8', block: 2, title: 'U8 — Superficies Parametrizadas e Integrales de Flujo', topics: [
+        { id: 'u8_1', name: 'Superficies parametrizadas, suavidad, vector normal y área de superficie' },
+        { id: 'u8_2', name: 'Integrales de superficie escalares e integrales de flujo (orientación)' }
+      ]},
+      { id: 'U9', block: 2, title: 'U9 — Teoremas de Stokes y Gauss (Divergencia)', topics: [
+        { id: 'u9_1', name: 'Teorema de Stokes (rotor), regla de la mano derecha e independencia de superficie' },
+        { id: 'u9_2', name: 'Teorema de Gauss (divergencia), tapas cerradas y extracción de singularidades' },
+        { id: 'u9_3', name: 'Campos irrotacionales, solenoidales e identidades vectoriales' }
+      ]}
+    ];
+
+    // 40 FLASHCARDS (14 de 1P + 26 de Teoría/Demostraciones/Trampas 2P)
+    const DEFAULT_FLASHCARDS = [
+      // 1P (14 tarjetas)
+      { id: 'f1', unit: 'U1', is2PTheory: false, front: '¿Cuándo un conjunto $S\\subset\\mathbb{R}^n$ es compacto y por qué importa?', back: 'Es compacto si es <strong>cerrado y acotado</strong>. Por Weierstrass, todo campo escalar continuo sobre un compacto alcanza máximo y mínimo absolutos.' },
+      { id: 'f2', unit: 'U1', is2PTheory: false, front: '¿Sirven los límites iterados o radiales iguales para probar que existe el límite doble?', back: '<strong>NO.</strong> Solo sirven para probar la <strong>no existencia</strong>. Para probar existencia se usa acotación ($0 \\times \\text{acotado}$) o polares con cota independiente de $\\theta$.' },
+      { id: 'f3', unit: 'U1', is2PTheory: false, front: '¿Cuándo una discontinuidad en $P_0$ es evitable y cuándo esencial?', back: '<strong>Evitable:</strong> existe el límite doble finito $L$. <strong>Esencial:</strong> no existe el límite doble o es infinito.' },
+      { id: 'f4', unit: 'U2', is2PTheory: false, front: '¿La existencia de derivadas parciales finitas implica continuidad en $\\mathbb{R}^2$?', back: '<strong>NO.</strong> Ejemplo clásico: $f(x,y)=\\frac{2xy}{x^2+y^2}$ fuera de $(0,0)$ y $0$ en $(0,0)$ tiene $f\'_x(0,0)=f\'_y(0,0)=0$ pero no es continua.' },
+      { id: 'f5', unit: 'U2', is2PTheory: false, front: 'Condición suficiente vs. necesaria de diferenciabilidad en $P_0$.', back: '<strong>Necesaria:</strong> continuidad y derivadas parciales finitas. <strong>Suficiente:</strong> derivadas parciales continuas en un entorno ($C^1$). Si falla $C^1$, usar la definición.' },
+      { id: 'f6', unit: 'U2', is2PTheory: false, front: 'Ecuación del plano tangente a $z=f(x,y)$ diferenciable en $P_0=(x_0,y_0)$.', back: '$$z = f(x_0,y_0) + f\'_x(P_0)(x-x_0) + f\'_y(P_0)(y-y_0)$$' },
+      { id: 'f7', unit: 'U2', is2PTheory: false, front: 'Teorema de la Función Implícita para $F(x,y,z)=0$ en $P_0$.', back: 'Si $F(P_0)=0$, $F\\in C^1$ y $F\'_z(P_0)\\neq 0$, entonces $z=g(x,y)$ cerca de $P_0$ con $z\'_x = -\\frac{F\'_x}{F\'_z}$ y $z\'_y = -\\frac{F\'_y}{F\'_z}$.' },
+      { id: 'f8', unit: 'U3', is2PTheory: false, front: 'Relación entre derivada direccional y gradiente (si $f$ es diferenciable).', back: '$$f\'_{\\check{v}}(P_0) = \\nabla f(P_0)\\cdot \\check{v} \\quad (\\|\\check{v}\\|=1)$$ Crecimiento máximo en dirección de $\\nabla f(P_0)$ con valor $\\|\\nabla f(P_0)\\|$.' },
+      { id: 'f9', unit: 'U3', is2PTheory: false, front: '¿Qué propiedad geométrica tiene $\\nabla f(P_0)$ respecto a la curva/superficie de nivel?', back: 'Si $\\nabla f(P_0)\\neq\\vec{0}$, es <strong>perpendicular (normal)</strong> a la curva o superficie de nivel que pasa por $P_0$.' },
+      { id: 'f10', unit: 'U3', is2PTheory: false, front: 'Criterio del Hessiano en $\\mathbb{R}^2$ para un punto crítico $P_0$ ($\\nabla f(P_0)=\\vec{0}$).', back: 'Sea $H = f\'\'_{xx}f\'\'_{yy}-(f\'\'_{xy})^2$: si $H>0$ y $f\'\'_{xx}>0$ hay mínimo; si $H>0$ y $f\'\'_{xx}<0$ hay máximo; si $H<0$ hay punto silla; si $H=0$ no decide.' },
+      { id: 'f11', unit: 'U3', is2PTheory: false, front: 'Condición de Multiplicadores de Lagrange para optimizar $f$ sujeta a $g=0$.', back: '$$\\nabla f(P_0) = \\lambda \\nabla g(P_0) \\quad \\text{y} \\quad g(P_0)=0$$ Requiere que $\\nabla g(P_0)\\neq \\vec{0}$ (punto regular).' },
+      { id: 'f12', unit: 'U4', is2PTheory: false, front: '¿Cómo se hallan las trayectorias ortogonales a una familia de curvas $F(x,y,C)=0$?', back: '1) Derivar y eliminar $C$ para obtener $y\'=g(x,y)$. 2) Reemplazar $y\'$ por $-1/y\'$. 3) Resolver la nueva EDO.' },
+      { id: 'f13', unit: 'U4', is2PTheory: false, front: 'Factor integrante para una EDO lineal de 1er orden $y\' + P(x)y = Q(x)$.', back: '$$\\mu(x) = e^{\\int P(x)\\,dx}$$ Al multiplicar, el lado izquierdo queda $\\frac{d}{dx}[\\mu(x)y] = \\mu(x)Q(x)$.' },
+      { id: 'f14', unit: 'U4', is2PTheory: false, front: 'Solución general de $ay\'\'+by\'+cy=0$ cuando las raíces características son complejas $\\alpha\\pm\\beta i$.', back: '$$y_h(x) = e^{\\alpha x}(C_1\\cos(\\beta x) + C_2\\operatorname{sen}(\\beta x))$$' },
+
+      // 2P TEORÍA, DEMOSTRACIONES, HIPÓTESIS Y TRAMPAS (26 tarjetas)
+      { id: 'f15', unit: 'U5', is2PTheory: true, front: 'Enunciado e hipótesis del Teorema de Fubini para integrales dobles.', back: 'Si $f$ es continua en el rectángulo $R=[a,b]\\times[c,d]$ (o acotada con discontinuidades en un conjunto de medida nula), entonces: $$\\iint_R f(x,y)\\,dA = \\int_a^b\\!\\int_c^d f(x,y)\\,dy\\,dx = \\int_c^d\\!\\int_a^b f(x,y)\\,dx\\,dy$$' },
+      { id: 'f16', unit: 'U5', is2PTheory: true, front: 'Significado geométrico del Jacobiano $|J(u,v)|$ en el Teorema de Cambio de Variables.', back: 'Representa el <strong>factor local de distorsión de área</strong> (en 2D) o de <strong>volumen</strong> (en 3D) de la transformación $T(u,v)$. Geométricamente en 2D es el área del paralelogramo generado por $T\'_u$ y $T\'_v$: $dA = \\|T\'_u \\times T\'_v\\|\\,du\\,dv = |J|\\,du\\,dv$.' },
+      { id: 'f17', unit: 'U5', is2PTheory: true, front: '¿Qué hipótesis debe cumplir la transformación $T: D^* \\to D$ en el Teorema de Cambio de Variables?', back: '1) $T \\in C^1$. 2) $T$ es <strong>inyectiva</strong> en el interior de $D^*$. 3) Su Jacobiano $J_T \\neq 0$ en el interior (puede anularse en la frontera, como $r=0$ en polares).' },
+      { id: 'f18', unit: 'U5', is2PTheory: true, front: 'Demostración rápida del Jacobiano en coordenadas polares $(r,\\theta)$.', back: 'Con $x=r\\cos\\theta,\\; y=r\\operatorname{sen}\\theta$: $$J = \\det\\begin{pmatrix}\\cos\\theta & -r\\operatorname{sen}\\theta \\\\ \\operatorname{sen}\\theta & r\\cos\\theta\\end{pmatrix} = r(\\cos^2\\theta+\\operatorname{sen}^2\\theta) = r$$ Como $r\\ge 0$, $|J|=r$.' },
+      { id: 'f19', unit: 'U5', is2PTheory: true, front: 'Jacobiano en coordenadas cilíndricas y esféricas (con rangos de ángulos).', back: '• <strong>Cilíndricas:</strong> $|J|=r$, con $r\\ge 0,\\; \\theta\\in[0,2\\pi]$.<br>• <strong>Esféricas:</strong> $|J|=\\rho^2\\operatorname{sen}\\varphi$, con $\\rho\\ge 0,\\; \\varphi\\in[0,\\pi]$ (colatitud desde $+z$), $\\theta\\in[0,2\\pi]$.' },
+      { id: 'f20', unit: 'U6', is2PTheory: true, front: '¿Las integrales de línea escalares y vectoriales dependen de la parametrización de la curva $C$?', back: '• <strong>Escalar</strong> ($\\int_C f\\,ds$): es totalmente <strong>independiente</strong> de la parametrización y de la orientación.<br>• <strong>Vectorial</strong> ($\\int_C \\vec{F}\\cdot d\\vec{r}$): es independiente de la parametrización si conserva la orientación, pero <strong>cambia de signo</strong> si se invierte el sentido.' },
+      { id: 'f21', unit: 'U6', is2PTheory: true, front: 'Enunciado y demostración (esquema) del Teorema Fundamental de Integrales de Línea (TFL).', back: 'Si $f\\in C^1$ en un abierto que contiene a $C: \\vec{r}(t),\\; t\\in[a,b]$, entonces: $$\\int_C \\nabla f\\cdot d\\vec{r} = \\int_a^b \\nabla f(\\vec{r}(t))\\cdot\\vec{r}\'(t)\\,dt = \\int_a^b \\frac{d}{dt}[f(\\vec{r}(t))]\\,dt = f(\\vec{r}(b))-f(\\vec{r}(a))$$ Usa la Regla de la Cadena y la Regla de Barrow.' },
+      { id: 'f22', unit: 'U6', is2PTheory: true, front: 'Mencione las 3 propiedades equivalentes de un campo conservativo $\\vec{F}$ continuo en un abierto conexo $D$.', back: '1) $\\vec{F} = \\nabla f$ (admite función potencial).<br>2) $\\int_C \\vec{F}\\cdot d\\vec{r}$ es <strong>independiente del camino</strong> en $D$.<br>3) $\\oint_C \\vec{F}\\cdot d\\vec{r} = 0$ para toda curva cerrada $C\\subset D$.' },
+      { id: 'f23', unit: 'U6', is2PTheory: true, front: '¿Basta con que $\\operatorname{rot}\\vec{F}=\\vec{0}$ (o $Q\'_x=P\'_y$) para asegurar que $\\vec{F}$ es conservativo?', back: '<strong>NO.</strong> Esa condición es solo <em>necesaria</em>. Para que sea <em>suficiente</em>, el dominio $D$ debe ser <strong>simplemente conexo</strong> (sin agujeros que impidan contraer curvas cerradas a un punto).' },
+      { id: 'f24', unit: 'U6', is2PTheory: true, front: 'Contraejemplo clásico de campo irrotacional que NO es conservativo.', back: '$$\\vec{F}(x,y) = \\left(\\frac{-y}{x^2+y^2},\\; \\frac{x}{x^2+y^2}\\right),\\quad D = \\mathbb{R}^2 - \\{(0,0)\\}$$ Cumple $Q\'_x = P\'_y$ en todo $D$, pero sobre la circunferencia unitaria $\\oint_C \\vec{F}\\cdot d\\vec{r} = 2\\pi \\neq 0$. Falla porque $D$ NO es simplemente conexo.' },
+      { id: 'f25', unit: 'U7', is2PTheory: true, front: 'Enunciado e hipótesis rigurosas del Teorema de Green.', back: 'Sea $D\\subset\\mathbb{R}^2$ compacto con frontera $\\partial D$ suave a trozos orientada positivamente, y $\\vec{F}=(P,Q)\\in C^1$ en un abierto que contiene a $D$: $$\\oint_{\\partial D^+} (P\\,dx + Q\\,dy) = \\iint_D (Q\'_x - P\'_y)\\,dA$$' },
+      { id: 'f26', unit: 'U7', is2PTheory: true, front: 'Idea clave de la demostración del Teorema de Green en una región elemental (tipo I y II).', back: 'Se demuestra por separado que $\\oint P\\,dx = -\\iint P\'_y\\,dA$ (usando descripción Tipo I: $g_1(x)\\le y\\le g_2(x)$ y Barrow) y que $\\oint Q\\,dy = \\iint Q\'_x\\,dA$ (Tipo II). Luego se suman ambas igualdades.' },
+      { id: 'f27', unit: 'U7', is2PTheory: true, front: '¿Cómo se aplica el Teorema de Green en una región múltiplemente conexa (con un agujero)?', back: 'La frontera $\\partial D$ debe orientarse dejando siempre la región $D$ a la <strong>izquierda</strong>: curva exterior en sentido <strong>antihorario</strong> ($C_{ext}^+$) y curva interior (agujero) en sentido <strong>horario</strong> ($C_{int}^-$): $$\\oint_{C_{ext}^+} + \\oint_{C_{int}^-} = \\iint_D (Q\'_x - P\'_y)\\,dA$$' },
+      { id: 'f28', unit: 'U7', is2PTheory: true, front: '¿Cómo se calcula el área de una región $D$ usando el Teorema de Green?', back: 'Eligiendo $P,Q$ tales que $Q\'_x - P\'_y = 1$: $$A(D) = \\oint_{\\partial D^+} x\\,dy = -\\oint_{\\partial D^+} y\\,dx = \\frac{1}{2}\\oint_{\\partial D^+} (x\\,dy - y\\,dx)$$' },
+      { id: 'f29', unit: 'U8', is2PTheory: true, front: '¿Cuándo una superficie parametrizada $\\vec{\\sigma}(u,v)$ es regular (suave) y qué representa $\\vec{\\sigma}\'_u \\times \\vec{\\sigma}\'_v$?', back: 'Es regular si $\\vec{\\sigma}\\in C^1$ y el vector normal fundamental $\\vec{N} = \\vec{\\sigma}\'_u \\times \\vec{\\sigma}\'_v \\neq \\vec{0}$. Su norma $\\|\\vec{N}\\|\\,du\\,dv$ es el elemento diferencial de área $dS$.' },
+      { id: 'f30', unit: 'U8', is2PTheory: true, front: '¿Qué es una superficie orientable y cómo afecta la orientación a la integral de flujo?', back: 'Es orientable si admite un campo continuo de vectores normales unitarios $\\check{n}$ (ej. la banda de Möbius NO lo es). Invertir $\\check{n}$ <strong>cambia el signo</strong> de la integral de flujo $\\iint_S \\vec{F}\\cdot d\\vec{S}$.' },
+      { id: 'f31', unit: 'U8', is2PTheory: true, front: 'Fórmula de la integral de flujo para una superficie dada explícitamente como $z=g(x,y)$ con normal hacia arriba.', back: 'Parametrizando $\\vec{\\sigma}(x,y)=(x,y,g(x,y))$, el normal hacia arriba es $\\vec{N} = (-g\'_x, -g\'_y, 1)$: $$\\iint_S \\vec{F}\\cdot d\\vec{S} = \\iint_D \\vec{F}(x,y,g(x,y))\\cdot (-g\'_x, -g\'_y, 1)\\,dA$$' },
+      { id: 'f32', unit: 'U9', is2PTheory: true, front: 'Enunciado e hipótesis del Teorema de Stokes (Rotor).', back: 'Sea $S$ una superficie orientable suave a trozos con frontera $\\partial S$ orientada por regla de la mano derecha, y $\\vec{F}\\in C^1$ en un abierto que contiene a $S$: $$\\oint_{\\partial S} \\vec{F}\\cdot d\\vec{r} = \\iint_S (\\nabla\\times\\vec{F})\\cdot d\\vec{S}$$' },
+      { id: 'f33', unit: 'U9', is2PTheory: true, front: 'Principio de Independencia de la Superficie en Stokes: ¿cuándo dos superficies tienen igual flujo del rotor?', back: 'Si $S_1$ y $S_2$ tienen la <strong>misma curva borde</strong> $\\partial S$ con la misma orientación inducida (y $\\vec{F}\\in C^1$ en ambas), entonces: $$\\iint_{S_1} (\\nabla\\times\\vec{F})\\cdot d\\vec{S} = \\iint_{S_2} (\\nabla\\times\\vec{F})\\cdot d\\vec{S}$$ Permite cambiar una superficie difícil por una tapa plana.' },
+      { id: 'f34', unit: 'U9', is2PTheory: true, front: '¿Cuánto vale el flujo del rotor $\\iint_S (\\nabla\\times\\vec{F})\\cdot d\\vec{S}$ sobre una superficie CERRADA (sin borde) si $\\vec{F}\\in C^2$?', back: 'Vale <strong>$0$</strong>. Se justifica por Stokes (al partirla en dos superficies con borde común y orientaciones opuestas) o por Gauss usando la identidad $\\nabla\\cdot(\\nabla\\times\\vec{F})=0$.' },
+      { id: 'f35', unit: 'U9', is2PTheory: true, front: 'Enunciado e hipótesis del Teorema de Gauss (Divergencia).', back: 'Sea $V\\subset\\mathbb{R}^3$ un sólido compacto con frontera cerrada $\\partial V$ orientada con normal <strong>saliente</strong>, y $\\vec{F}\\in C^1$ en un abierto que contiene a $V$: $$\\iint_{\\partial V} \\vec{F}\\cdot d\\vec{S} = \\iiint_V (\\nabla\\cdot\\vec{F})\\,dV$$' },
+      { id: 'f36', unit: 'U9', is2PTheory: true, front: 'Trampa clásica de Gauss: ¿cómo se usa Gauss si la superficie $S$ dada es ABIERTA?', back: 'Se agrega una o más <strong>tapas planas</strong> $S_{tapa}$ para cerrar el volumen $V$, se aplica Gauss a $S \\cup S_{tapa}$ y luego se <strong>resta</strong> el flujo calculado directamente sobre $S_{tapa}$ (cuidando que todas las normales apunten hacia afuera de $V$).' },
+      { id: 'f37', unit: 'U9', is2PTheory: true, front: 'Campo de Gauss/Coulomb $\\vec{F}(\\vec{r})=\\frac{\\vec{r}}{\\|\\vec{r}\\|^3}$: ¿por qué falla Gauss en una superficie que encierra al origen?', back: 'En $\\mathbb{R}^3-\\{\\vec{0}\\}$ cumple $\\nabla\\cdot\\vec{F}=0$, pero <strong>NO es $C^1$ en $(0,0,0)$</strong>. Excluyendo el origen con una esfera pequeña $S_\\varepsilon$ de radio $\\varepsilon$ y aplicando Gauss en la cáscara, resulta $\\iint_S \\vec{F}\\cdot d\\vec{S} = \\iint_{S_\\varepsilon} \\vec{F}\\cdot d\\vec{S} = 4\\pi \\neq 0$.' },
+      { id: 'f38', unit: 'U9', is2PTheory: true, front: 'Identidades vectoriales fundamentales para campos $C^2$ y qué implican.', back: '1) $\\nabla \\times (\\nabla f) = \\vec{0}$ (todo gradiente es irrotacional).<br>2) $\\nabla \\cdot (\\nabla \\times \\vec{F}) = 0$ (todo rotor es solenoidal).<br>Se demuestran directamente por el Teorema de Schwarz.' },
+      { id: 'f39', unit: 'U9', is2PTheory: true, front: 'Diferencia exacta entre campo irrotacional, conservativo y solenoidal.', back: '• <strong>Irrotacional:</strong> $\\nabla\\times\\vec{F}=\\vec{0}$.<br>• <strong>Conservativo:</strong> $\\vec{F}=\\nabla f$ (equivale a irrotacional solo en dominios simplemente conexos).<br>• <strong>Solenoidal:</strong> $\\nabla\\cdot\\vec{F}=0$ (flujo neto nulo en superficies cerradas sin singularidades).' },
+      { id: 'f40', unit: 'U9', is2PTheory: true, front: '¿Cómo se relacionan el Teorema de Green y el Teorema de Stokes?', back: 'El Teorema de Green es un <strong>caso particular de Stokes</strong> para un campo plano $\\vec{F}=(P(x,y), Q(x,y), 0)$ sobre una superficie plana $S\\subset xy$ con normal $\\check{k}$, ya que $(\\nabla\\times\\vec{F})\\cdot\\check{k} = Q\'_x - P\'_y$.' }
+    ];
+
+    // =========================================================================
+    // ESTADO Y PERSISTENCIA (v2)
+    // =========================================================================
+    function createInitialState() {
+      return {
+        theme: 'dark',
+        weekTasks: {}, // { 'w1_0': true }
+        dayNotes: {},
+        syllabus: {}, // { topicId: { theory, practice, demo } }
+        fcStatus: {}, // { fcId: 'new'|'again'|'doubt'|'mastered' }
+        customFlashcards: [],
+        examSlots: [
+          { id: 'ex1', cat: '1P Express', name: 'Modelo 1er Parcial #1', date: '2027-01-03', time: '120m', score: '', notes: '', done: false },
+          { id: 'ex2', cat: '1P Express', name: 'Modelo 1er Parcial #2 (Repaso)', date: '2027-02-10', time: '120m', score: '', notes: '', done: false },
+          { id: 'ex3', cat: '2P Práctica', name: 'Modelo 2do Parcial Práctica #1 (U5–U6)', date: '2027-01-20', time: '120m', score: '', notes: '', done: false },
+          { id: 'ex4', cat: '2P Práctica', name: 'Modelo 2do Parcial Práctica #2 (U7–U8)', date: '2027-01-30', time: '120m', score: '', notes: '', done: false },
+          { id: 'ex5', cat: '2P Práctica', name: 'Modelo 2do Parcial Práctica #3 (Completo)', date: '2027-02-05', time: '120m', score: '', notes: '', done: false },
+          { id: 'ex6', cat: '2P Práctica', name: 'Modelo 2do Parcial Práctica #4 (Completo)', date: '2027-02-08', time: '120m', score: '', notes: '', done: false },
+          { id: 'ex7', cat: '🔥 2P Teoría', name: 'Simulacro Teoría & Demos 2P #1', date: '2027-02-06', time: '90m', score: '', notes: '', done: false },
+          { id: 'ex8', cat: '🔥 2P Teoría', name: 'Simulacro Teoría & Demos 2P #2 (Oral/Escrito)', date: '2027-02-09', time: '90m', score: '', notes: '', done: false },
+          { id: 'ex9', cat: 'Final Integrador', name: 'Final Integrador #1', date: '2027-02-12', time: '150m', score: '', notes: '', done: false },
+          { id: 'ex10', cat: 'Final Integrador', name: 'Final Integrador #2', date: '2027-02-15', time: '150m', score: '', notes: '', done: false },
+          { id: 'ex11', cat: 'Final Integrador', name: 'Final Integrador #3', date: '2027-02-18', time: '150m', score: '', notes: '', done: false },
+          { id: 'ex12', cat: 'Final Integrador', name: 'Final Integrador #4 (Último ensayo)', date: '2027-02-21', time: '150m', score: '', notes: '', done: false }
+        ],
+        errorLogs: [
+          { id: 'e_pre1', unit: 'U5', what: 'Olvidar multiplicar por el Jacobiano (r o ρ² sen φ) al cambiar de coordenadas.', fix: 'Escribir siempre dV = |J| du dv dw antes de armar los límites.', resolved: false },
+          { id: 'e_pre2', unit: 'U6', what: 'Asumir que rot F = 0 implica conservativo sin chequear si el dominio es simplemente conexo.', fix: 'Verificar siempre si el dominio tiene agujeros (ej. origen excluido).', resolved: false },
+          { id: 'e_pre3', unit: 'U7', what: 'Aplicar Green o Gauss con una singularidad (ej. (0,0) o (0,0,0)) dentro de la región.', fix: 'Excluir la singularidad con una circunferencia/esfera pequeña y restar su flujo/circulación.', resolved: false },
+          { id: 'e_pre4', unit: 'U9', what: 'Errar el sentido de orientación del vector normal en Stokes o en la tapa de Gauss.', fix: 'Dibujar el vector normal y verificar regla de la mano derecha / normal saliente.', resolved: false }
+        ],
+        pomoCounts: { '1P': 0, '2P Práctica': 0, '2P Teoría': 0 }
+      };
+    }
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createInitialState();
+        return { ...createInitialState(), ...JSON.parse(raw) };
+      } catch (e) {
+        return createInitialState();
+      }
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    // =========================================================================
+    // UTILIDADES: TEMA, KATEX, TOAST, MODALES
+    // =========================================================================
+    function applyTheme() {
+      document.documentElement.classList.toggle('dark', state.theme === 'dark');
+      lucide.createIcons();
+    }
+
+    function toggleTheme() {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      saveState();
+      applyTheme();
+    }
+
+    function renderMath(el = document.body) {
+      if (typeof renderMathInElement === 'function') {
+        try {
+          renderMathInElement(el, {
+            delimiters: [
+              { left: '$$', right: '$$', display: true },
+              { left: '$', right: '$', display: false }
+            ],
+            throwOnError: false
+          });
+        } catch (e) {}
+      }
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(window._tt);
+      window._tt = setTimeout(() => t.classList.add('hidden'), 2600);
+    }
+
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+    function openResetModal() { document.getElementById('modal-reset').classList.remove('hidden'); }
+    function confirmResetProgress() {
+      localStorage.removeItem(STORAGE_KEY);
+      state = createInitialState();
+      closeModal('modal-reset');
+      applyTheme();
+      applyFcFilters();
+      switchTab(currentTab);
+      updatePomoUI();
+      showToast('Progreso reiniciado');
+    }
+
+    function diffDays(from, to) {
+      const a = new Date(from.getFullYear(), from.getMonth(), from.getDate());
+      const b = new Date(to.getFullYear(), to.getMonth(), to.getDate());
+      return Math.ceil((b - a) / 86400000);
+    }
+
+    // =========================================================================
+    // NAVEGACIÓN
+    // =========================================================================
+    let currentTab = 'dashboard';
+
+    function switchTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll('.tab-section').forEach(s => s.classList.add('hidden'));
+      document.getElementById(`tab-${tab}`).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === tab;
+        btn.className = active
+          ? 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-violet-600 text-white shadow-sm transition'
+          : 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/70 transition';
+      });
+
+      document.querySelectorAll('.m-nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === tab;
+        btn.className = active
+          ? 'm-nav-btn flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-lg text-[10px] font-bold text-violet-600 dark:text-violet-400 bg-violet-500/10'
+          : 'm-nav-btn flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-lg text-[10px] font-medium text-slate-500';
+      });
+
+      if (tab === 'dashboard') renderDashboard();
+      if (tab === 'schedule') { renderWeeks(); renderCalendar(); }
+      if (tab === 'syllabus') renderSyllabus();
+      if (tab === 'flashcards') renderCurrentFc();
+      if (tab === 'exams') renderExams();
+      if (tab === 'pomodoro') updatePomoUI();
+      if (tab === 'formulas') renderMath(document.getElementById('tab-formulas'));
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      lucide.createIcons();
+    }
+
+    document.querySelectorAll('.nav-btn, .m-nav-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+    // =========================================================================
+    // 1. DASHBOARD
+    // =========================================================================
+    function computeMetrics() {
+      let b1Tot = 0, b1Done = 0;
+      let b2PracTot = 0, b2PracDone = 0;
+      let b2TeoTot = 0, b2TeoDone = 0;
+
+      SYLLABUS.forEach(u => {
+        u.topics.forEach(t => {
+          const st = state.syllabus[t.id] || {};
+          if (u.block === 1) {
+            b1Tot += 2;
+            if (st.theory) b1Done++;
+            if (st.practice) b1Done++;
+          } else {
+            b2PracTot += 1;
+            if (st.practice) b2PracDone++;
+            b2TeoTot += 2; // theory + demo
+            if (st.theory) b2TeoDone++;
+            if (st.demo) b2TeoDone++;
+          }
+        });
+      });
+
+      const tot = b1Tot + b2PracTot + b2TeoTot;
+      const done = b1Done + b2PracDone + b2TeoDone;
+      return {
+        globalPct: Math.round((done / tot) * 100),
+        p1Pct: Math.round((b1Done / b1Tot) * 100),
+        p2PracPct: Math.round((b2PracDone / b2PracTot) * 100),
+        p2TeoPct: Math.round((b2TeoDone / b2TeoTot) * 100),
+        b1Rem: b1Tot - b1Done,
+        b2Rem: (b2PracTot - b2PracDone) + (b2TeoTot - b2TeoDone),
+        demosRem: b2TeoTot - b2TeoDone
+      };
+    }
+
+    function renderDashboard() {
+      const now = new Date();
+      document.getElementById('today-date-label').textContent = now.toLocaleDateString('es-AR', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+
+      const colorMap = {
+        violet: 'border-violet-500/30 text-violet-500 bg-violet-500/10',
+        amber: 'border-amber-500/30 text-amber-500 bg-amber-500/10',
+        rose: 'border-rose-500/30 text-rose-500 bg-rose-500/10'
+      };
+
+      document.getElementById('countdown-grid').innerHTML = TARGET_DATES.map(d => {
+        const left = diffDays(now, d.date);
+        const txt = left > 0 ? `${left} días` : (left === 0 ? '¡HOY!' : 'Finalizado');
+        return `
+          <div class="bg-white dark:bg-[#111827] rounded-2xl border border-slate-200 dark:border-slate-800 p-5 flex items-center justify-between">
+            <div>
+              <p class="text-xs font-medium text-slate-500 dark:text-slate-400">${d.label}</p>
+              <p class="font-mono text-3xl font-extrabold mt-1">${txt}</p>
+              <p class="text-xs font-mono text-slate-500 mt-1">${d.sub}</p>
+            </div>
+            <div class="w-11 h-11 rounded-xl border flex items-center justify-center ${colorMap[d.color]}">
+              <i data-lucide="flag" class="w-5 h-5"></i>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const m = computeMetrics();
+      document.getElementById('m-global').textContent = `${m.globalPct}%`;
+      document.getElementById('m-global-bar').style.width = `${m.globalPct}%`;
+      document.getElementById('m-1p').textContent = `${m.p1Pct}%`;
+      document.getElementById('m-1p-bar').style.width = `${m.p1Pct}%`;
+      document.getElementById('m-2p-prac').textContent = `${m.p2PracPct}%`;
+      document.getElementById('m-2p-prac-bar').style.width = `${m.p2PracPct}%`;
+      document.getElementById('m-2p-teo').textContent = `${m.p2TeoPct}%`;
+      document.getElementById('m-2p-teo-bar').style.width = `${m.p2TeoPct}%`;
+
+      const allFc = getAllFc();
+      const mastered = allFc.filter(f => state.fcStatus[f.id] === 'mastered').length;
+      const again = allFc.filter(f => state.fcStatus[f.id] === 'again').length;
+      document.getElementById('m-fc').textContent = `${mastered} / ${allFc.length}`;
+      document.getElementById('m-fc-sub').textContent = `${again} marcadas "Otra vez"`;
+      document.getElementById('nav-fc-badge').textContent = allFc.length;
+
+      const exDone = state.examSlots.filter(s => s.done).length;
+      const totalPomos = Object.values(state.pomoCounts).reduce((a, b) => a + b, 0);
+      document.getElementById('m-exams').textContent = `${exDone} / ${state.examSlots.length}`;
+      document.getElementById('m-pomo-sub').textContent = `${totalPomos} pomodoros completados`;
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // 2. CRONOGRAMA & CALENDARIO
+    // =========================================================================
+    let calYear = 2026, calMonth = 11, activeDayKey = null;
+
+    function toggleScheduleView(mode) {
+      const isW = mode === 'weeks';
+      document.getElementById('schedule-weeks-view').classList.toggle('hidden', !isW);
+      document.getElementById('schedule-calendar-view').classList.toggle('hidden', isW);
+      document.getElementById('btn-sched-weeks').className = isW
+        ? 'px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-violet-600 text-white transition'
+        : 'px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-500 dark:text-slate-400 transition';
+      document.getElementById('btn-sched-cal').className = !isW
+        ? 'px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-violet-600 text-white transition'
+        : 'px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-500 dark:text-slate-400 transition';
+      if (!isW) renderCalendar();
+    }
+
+    function renderWeeks() {
+      const badgeMap = {
+        sky: 'bg-sky-500/15 text-sky-600 dark:text-sky-400 border-sky-500/30',
+        amber: 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30',
+        violet: 'bg-violet-500/15 text-violet-600 dark:text-violet-300 border-violet-500/30',
+        rose: 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/30',
+        emerald: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30'
+      };
+
+      document.getElementById('schedule-weeks-view').innerHTML = WEEKS_DATA.map(w => `
+        <div class="bg-white dark:bg-[#111827] rounded-2xl border border-slate-200 dark:border-slate-800 p-5">
+          <div class="flex flex-wrap items-center gap-2 mb-2">
+            <span class="font-mono text-xs font-bold">${w.num}</span>
+            <span class="text-xs font-mono text-slate-500">· ${w.dates}</span>
+            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${badgeMap[w.tone]}">${w.tag}</span>
+          </div>
+          <h3 class="font-bold text-base mb-3">${w.title}</h3>
+          <div class="space-y-2">
+            ${w.tasks.map((t, i) => {
+              const k = `${w.id}_${i}`;
+              const checked = !!state.weekTasks[k];
+              return `
+                <label class="flex items-start gap-2.5 text-xs sm:text-sm cursor-pointer p-2 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800/50 transition">
+                  <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleWeekTask('${k}')" class="mt-0.5 accent-violet-600 w-4 h-4 rounded shrink-0" />
+                  <span class="${checked ? 'line-through text-slate-400' : ''}">${t}</span>
+                </label>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function toggleWeekTask(k) {
+      state.weekTasks[k] = !state.weekTasks[k];
+      saveState();
+      renderWeeks();
+    }
+
+    function getDayInfo(y, m, d) {
+      const dt = new Date(y, m, d);
+      if (dt < new Date(2026, 11, 17) || dt > new Date(2027, 1, 23)) return null;
+      if ((m === 11 && (d === 24 || d === 25 || d === 31)) || (m === 0 && d === 1)) return { tag: 'Fiestas', cls: 'bg-amber-500/15 text-amber-500 border-amber-500/30' };
+      if (m === 1 && (d === 9 || d === 16 || d === 23)) return { tag: d === 23 ? 'FINAL' : (d === 16 ? 'Meta 16F' : 'Meta 9F'), cls: 'bg-emerald-500/20 text-emerald-500 border-emerald-500/40 font-bold' };
+      if (dt <= new Date(2027, 0, 3)) return { tag: '1P Express', cls: 'bg-sky-500/15 text-sky-500 border-sky-500/30' };
+      if (dt <= new Date(2027, 1, 3)) return { tag: '2P Int.', cls: 'bg-violet-500/15 text-violet-400 border-violet-500/30' };
+      if (dt <= new Date(2027, 1, 9)) return { tag: 'Teoría 2P', cls: 'bg-rose-500/15 text-rose-500 border-rose-500/30' };
+      return { tag: 'Simulacro', cls: 'bg-emerald-500/15 text-emerald-500 border-emerald-500/30' };
+    }
+
+    function selectCalendarMonth(y, m) { calYear = y; calMonth = m; renderCalendar(); }
+
+    function renderCalendar() {
+      document.querySelectorAll('.cal-m-btn').forEach(b => {
+        const active = b.dataset.calM === `${calYear}-${calMonth}`;
+        b.className = active
+          ? 'cal-m-btn px-3.5 py-2 rounded-xl text-xs font-semibold border bg-violet-600 text-white border-violet-600'
+          : 'cal-m-btn px-3.5 py-2 rounded-xl text-xs font-semibold border bg-slate-100 dark:bg-slate-800 text-slate-500 border-slate-200 dark:border-slate-700';
+      });
+
+      const first = new Date(calYear, calMonth, 1);
+      const offset = (first.getDay() + 6) % 7;
+      const days = new Date(calYear, calMonth + 1, 0).getDate();
+      let html = '';
+      for (let i = 0; i < offset; i++) html += `<div class="h-20 sm:h-24 rounded-xl bg-slate-100/50 dark:bg-slate-900/40"></div>`;
+      for (let d = 1; d <= days; d++) {
+        const key = `${calYear}-${String(calMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+        const info = getDayInfo(calYear, calMonth, d);
+        const hasNote = !!state.dayNotes[key];
+        html += `
+          <button onclick="openDayNote('${key}', '${info ? info.tag : 'Fuera de plan'}')" class="h-20 sm:h-24 p-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0F172A] hover:border-violet-500 text-left flex flex-col justify-between transition">
+            <div class="flex items-center justify-between w-full">
+              <span class="font-mono text-xs font-bold">${d}</span>
+              ${hasNote ? '<span class="w-2 h-2 rounded-full bg-rose-500"></span>' : ''}
+            </div>
+            ${info ? `<span class="text-[10px] font-mono px-1.5 py-0.5 rounded border truncate max-w-full ${info.cls}">${info.tag}</span>` : '<span class="text-[10px] text-slate-400">—</span>'}
+          </button>
+        `;
+      }
+      document.getElementById('calendar-grid').innerHTML = html;
+    }
+
+    function openDayNote(key, tag) {
+      activeDayKey = key;
+      document.getElementById('day-note-tag').textContent = tag;
+      document.getElementById('day-note-title').textContent = `Notas del ${key}`;
+      document.getElementById('day-note-text').value = state.dayNotes[key] || '';
+      document.getElementById('modal-day-note').classList.remove('hidden');
+    }
+
+    function saveDayNote() {
+      const v = document.getElementById('day-note-text').value.trim();
+      if (v) state.dayNotes[activeDayKey] = v; else delete state.dayNotes[activeDayKey];
+      saveState();
+      closeModal('modal-day-note');
+      renderCalendar();
+      showToast('Nota guardada');
+    }
+
+    // =========================================================================
+    // 3. TEMARIO (9 UNIDADES)
+    // =========================================================================
+    function renderSyllabus() {
+      const m = computeMetrics();
+      const daysToFeb9 = Math.max(1, diffDays(new Date(), new Date('2027-02-09T00:00:00')));
+      document.getElementById('pace-1p-main').textContent = `${m.p1Pct}% completado`;
+      document.getElementById('pace-1p-sub').textContent = m.b1Rem === 0 ? '¡Bloque Express cerrado!' : `Faltan ${m.b1Rem} casillas de U1–U4`;
+
+      const p2Combined = Math.round(((m.p2PracPct + m.p2TeoPct * 2) / 3));
+      document.getElementById('pace-2p-main').textContent = `${p2Combined}% (Teoría/Demos: ${m.p2TeoPct}%)`;
+      document.getElementById('pace-2p-sub').textContent = `Faltan ${m.b2Rem} casillas en U5–U9 (${m.demosRem} de teoría/demos)`;
+
+      const perDay = ((m.b1Rem + m.b2Rem) / daysToFeb9).toFixed(2);
+      document.getElementById('pace-demos-main').textContent = `${perDay} casillas / día`;
+      document.getElementById('pace-demos-sub').textContent = `Quedan ${daysToFeb9} días hasta el 9 de febrero`;
+
+      const renderBlock = (blockNum, containerId) => {
+        document.getElementById(containerId).innerHTML = SYLLABUS.filter(u => u.block === blockNum).map(u => {
+          const mult = blockNum === 2 ? 3 : 2;
+          let done = 0;
+          u.topics.forEach(t => {
+            const st = state.syllabus[t.id] || {};
+            if (st.theory) done++;
+            if (st.practice) done++;
+            if (blockNum === 2 && st.demo) done++;
+          });
+          const pct = Math.round((done / (u.topics.length * mult)) * 100);
+          return `
+            <details class="bg-white dark:bg-[#111827] rounded-2xl border ${blockNum === 2 ? 'border-violet-500/25' : 'border-slate-200 dark:border-slate-800'}" ${u.id === 'U5' ? 'open' : ''}>
+              <summary class="p-4 sm:p-5 cursor-pointer list-none flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="font-bold text-sm sm:text-base">${u.title}</span>
+                  ${blockNum === 2 ? '<span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-rose-500/15 text-rose-500">ALTA COMPLEJIDAD</span>' : ''}
+                </div>
+                <div class="flex items-center gap-3 shrink-0">
+                  <div class="w-24 h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                    <div class="h-full ${blockNum === 2 ? 'bg-violet-500' : 'bg-sky-500'} rounded-full" style="width:${pct}%"></div>
+                  </div>
+                  <span class="font-mono text-xs font-bold w-9 text-right">${pct}%</span>
+                </div>
+              </summary>
+              <div class="px-4 sm:px-5 pb-4 pt-2 border-t border-slate-200 dark:border-slate-800 space-y-2">
+                ${u.topics.map(t => {
+                  const st = state.syllabus[t.id] || {};
+                  return `
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 p-3 rounded-xl bg-slate-50 dark:bg-slate-900/60">
+                      <span class="text-xs sm:text-sm font-medium">${t.name}</span>
+                      <div class="flex flex-wrap gap-2 shrink-0">
+                        <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs cursor-pointer">
+                          <input type="checkbox" ${st.theory ? 'checked' : ''} onchange="toggleTopic('${t.id}','theory')" class="accent-sky-500" />
+                          <span class="text-sky-600 dark:text-sky-400 font-semibold">Teoría</span>
+                        </label>
+                        <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs cursor-pointer">
+                          <input type="checkbox" ${st.practice ? 'checked' : ''} onchange="toggleTopic('${t.id}','practice')" class="accent-violet-500" />
+                          <span class="text-violet-600 dark:text-violet-400 font-semibold">Práctica</span>
+                        </label>
+                        ${blockNum === 2 ? `
+                        <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-rose-500/10 border border-rose-500/30 text-xs cursor-pointer">
+                          <input type="checkbox" ${st.demo ? 'checked' : ''} onchange="toggleTopic('${t.id}','demo')" class="accent-rose-500" />
+                          <span class="text-rose-600 dark:text-rose-400 font-bold">Demostración / Hipótesis</span>
+                        </label>` : ''}
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </details>
+          `;
+        }).join('');
+      };
+
+      renderBlock(1, 'syllabus-block-1');
+      renderBlock(2, 'syllabus-block-2');
+    }
+
+    function toggleTopic(id, field) {
+      if (!state.syllabus[id]) state.syllabus[id] = { theory: false, practice: false, demo: false };
+      state.syllabus[id][field] = !state.syllabus[id][field];
+      saveState();
+      renderSyllabus();
+    }
+
+    // =========================================================================
+    // 4. FLASHCARDS (40 + CUSTOM + KATEX)
+    // =========================================================================
+    let only2PTheory = false;
+    let deck = [], fcIdx = 0, fcFlipped = false;
+
+    function getAllFc() { return [...DEFAULT_FLASHCARDS, ...state.customFlashcards]; }
+
+    function toggleOnly2PTheory() {
+      only2PTheory = !only2PTheory;
+      const btn = document.getElementById('btn-only-2p-theory');
+      btn.className = only2PTheory
+        ? 'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border transition bg-rose-600 text-white border-rose-600'
+        : 'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border transition bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/30 hover:bg-rose-500/20';
+      applyFcFilters();
+    }
+
+    function applyFcFilters() {
+      const unit = document.getElementById('fc-filter-unit').value;
+      const status = document.getElementById('fc-filter-status').value;
+      deck = getAllFc().filter(f => {
+        const st = state.fcStatus[f.id] || 'new';
+        if (only2PTheory && !f.is2PTheory) return false;
+        if (unit !== 'all' && f.unit !== unit) return false;
+        if (status !== 'all' && st !== status) return false;
+        return true;
+      });
+      fcIdx = 0; fcFlipped = false;
+      renderCurrentFc();
+    }
+
+    function shuffleFc() {
+      for (let i = deck.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [deck[i], deck[j]] = [deck[j], deck[i]];
+      }
+      fcIdx = 0; fcFlipped = false;
+      renderCurrentFc();
+      showToast('Mazo mezclado');
+    }
+
+    function renderCurrentFc() {
+      const stage = document.getElementById('fc-stage');
+      const empty = document.getElementById('fc-empty');
+      if (!deck.length) {
+        stage.classList.add('hidden'); empty.classList.remove('hidden');
+        document.getElementById('fc-counter').textContent = '0 / 0';
+        document.getElementById('fc-progress-bar').style.width = '0%';
+        return;
+      }
+      stage.classList.remove('hidden'); empty.classList.add('hidden');
+      const fc = deck[fcIdx];
+      const st = state.fcStatus[fc.id] || 'new';
+      const stMap = {
+        new: ['Pendiente', 'bg-slate-100 dark:bg-slate-800 text-slate-500'],
+        again: ['Otra vez', 'bg-rose-500/15 text-rose-500'],
+        doubt: ['Dudosa', 'bg-amber-500/15 text-amber-500'],
+        mastered: ['Dominada', 'bg-emerald-500/15 text-emerald-500']
+      };
+
+      document.getElementById('fc-inner').classList.toggle('is-flipped', fcFlipped);
+      document.getElementById('fc-unit-tag').textContent = fc.unit;
+      document.getElementById('fc-back-unit').textContent = fc.unit;
+      document.getElementById('fc-2p-tag').classList.toggle('hidden', !fc.is2PTheory);
+      const stTag = document.getElementById('fc-status-tag');
+      stTag.textContent = stMap[st][0];
+      stTag.className = `text-xs font-semibold px-2.5 py-1 rounded-lg ${stMap[st][1]}`;
+
+      const fEl = document.getElementById('fc-front');
+      const bEl = document.getElementById('fc-back');
+      fEl.innerHTML = fc.front;
+      bEl.innerHTML = fc.back;
+
+      document.getElementById('fc-counter').textContent = `${fcIdx + 1} / ${deck.length}`;
+      document.getElementById('fc-progress-bar').style.width = `${Math.round(((fcIdx + 1) / deck.length) * 100)}%`;
+      renderMath(fEl); renderMath(bEl);
+    }
+
+    function flipFc() { fcFlipped = !fcFlipped; document.getElementById('fc-inner').classList.toggle('is-flipped', fcFlipped); }
+    function nextFc() { if (!deck.length) return; fcIdx = (fcIdx + 1) % deck.length; fcFlipped = false; renderCurrentFc(); }
+    function prevFc() { if (!deck.length) return; fcIdx = (fcIdx - 1 + deck.length) % deck.length; fcFlipped = false; renderCurrentFc(); }
+    function rateFc(r) { if (!deck.length) return; state.fcStatus[deck[fcIdx].id] = r; saveState(); nextFc(); }
+
+    document.addEventListener('keydown', e => {
+      if (currentTab !== 'flashcards' || ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+      if (e.code === 'Space') { e.preventDefault(); flipFc(); }
+      else if (e.code === 'ArrowRight') nextFc();
+      else if (e.code === 'ArrowLeft') prevFc();
+    });
+
+    function openNewFcModal() {
+      document.getElementById('new-fc-front').value = '';
+      document.getElementById('new-fc-back').value = '';
+      document.getElementById('new-fc-prev-f').innerHTML = '';
+      document.getElementById('new-fc-prev-b').innerHTML = '';
+      document.getElementById('modal-new-fc').classList.remove('hidden');
+    }
+
+    function previewNewFc() {
+      const f = document.getElementById('new-fc-prev-f');
+      const b = document.getElementById('new-fc-prev-b');
+      f.innerHTML = document.getElementById('new-fc-front').value;
+      b.innerHTML = document.getElementById('new-fc-back').value;
+      renderMath(f); renderMath(b);
+    }
+
+    function saveNewFc(e) {
+      e.preventDefault();
+      state.customFlashcards.push({
+        id: `c_${Date.now()}`,
+        unit: document.getElementById('new-fc-unit').value,
+        is2PTheory: document.getElementById('new-fc-2p').checked,
+        front: document.getElementById('new-fc-front').value.trim(),
+        back: document.getElementById('new-fc-back').value.trim()
+      });
+      saveState();
+      closeModal('modal-new-fc');
+      applyFcFilters();
+      showToast('Flashcard agregada');
+    }
+
+    // =========================================================================
+    // 5. MODELOS DE EXAMEN & BITÁCORA
+    // =========================================================================
+    let exSec = 7200, exInit = 7200, exInt = null;
+    function fmtHMS(s) {
+      return `${String(Math.floor(s/3600)).padStart(2,'0')}:${String(Math.floor((s%3600)/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
+    }
+    function setExamTimer(m) {
+      clearInterval(exInt); exInt = null; exInit = m * 60; exSec = exInit;
+      document.getElementById('exam-timer-display').textContent = fmtHMS(exSec);
+      document.getElementById('exam-timer-btn').textContent = 'Iniciar';
+    }
+    function toggleExamTimer() {
+      const btn = document.getElementById('exam-timer-btn');
+      if (exInt) { clearInterval(exInt); exInt = null; btn.textContent = 'Continuar'; }
+      else {
+        btn.textContent = 'Pausar';
+        exInt = setInterval(() => {
+          if (exSec > 0) { exSec--; document.getElementById('exam-timer-display').textContent = fmtHMS(exSec); }
+          else { clearInterval(exInt); exInt = null; btn.textContent = 'Iniciar'; showToast('¡Tiempo de simulacro terminado!'); }
+        }, 1000);
+      }
+    }
+    function resetExamTimer() { setExamTimer(exInit / 60); }
+
+    function renderExams() {
+      const done = state.examSlots.filter(s => s.done).length;
+      document.getElementById('exams-done-badge').textContent = `${done} / ${state.examSlots.length}`;
+
+      document.getElementById('exam-slots-list').innerHTML = state.examSlots.map((s, i) => `
+        <div class="p-3 rounded-xl border ${s.done ? 'bg-emerald-500/10 border-emerald-500/30' : 'bg-slate-50 dark:bg-slate-900/60 border-slate-200 dark:border-slate-800'} flex flex-col lg:flex-row lg:items-center gap-2.5">
+          <div class="flex items-center gap-2.5 flex-1">
+            <input type="checkbox" ${s.done ? 'checked' : ''} onchange="updExam(${i},'done',this.checked)" class="accent-emerald-500 w-4 h-4" />
+            <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-violet-500/15 text-violet-600 dark:text-violet-300 shrink-0">${s.cat}</span>
+            <input value="${s.name}" onchange="updExam(${i},'name',this.value)" class="flex-1 bg-transparent text-xs font-semibold focus:outline-none" />
+          </div>
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <input type="date" value="${s.date}" onchange="updExam(${i},'date',this.value)" class="px-2 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono text-[11px]" />
+            <input placeholder="Nota" value="${s.score}" onchange="updExam(${i},'score',this.value)" class="w-16 px-2 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-center font-mono text-[11px]" />
+            <input placeholder="Observaciones..." value="${s.notes}" onchange="updExam(${i},'notes',this.value)" class="w-40 px-2 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px]" />
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('error-log-container').innerHTML = state.errorLogs.map(e => `
+        <div class="p-3.5 rounded-xl border ${e.resolved ? 'bg-emerald-500/10 border-emerald-500/30' : 'bg-slate-50 dark:bg-slate-900/60 border-slate-200 dark:border-slate-800'} flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="space-y-1">
+            <div class="flex items-center gap-2">
+              <span class="font-mono text-[11px] font-bold px-2 py-0.5 rounded bg-rose-500/15 text-rose-500">${e.unit}</span>
+              <span class="text-xs font-semibold ${e.resolved ? 'line-through text-slate-400' : ''}">${e.what}</span>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400"><strong>Regla:</strong> ${e.fix}</p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button onclick="toggleErr('${e.id}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold border ${e.resolved ? 'bg-emerald-600 text-white border-emerald-600' : 'border-slate-300 dark:border-slate-700'}">${e.resolved ? 'Superado ✓' : 'Superado'}</button>
+            <button onclick="delErr('${e.id}')" class="p-1.5 text-slate-400 hover:text-rose-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+          </div>
+        </div>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    function updExam(i, f, v) { state.examSlots[i][f] = v; saveState(); renderExams(); }
+    function addErrorLog(ev) {
+      ev.preventDefault();
+      state.errorLogs.unshift({
+        id: `e_${Date.now()}`,
+        unit: document.getElementById('err-unit').value,
+        what: document.getElementById('err-what').value.trim(),
+        fix: document.getElementById('err-fix').value.trim(),
+        resolved: false
+      });
+      document.getElementById('err-what').value = '';
+      document.getElementById('err-fix').value = '';
+      saveState(); renderExams(); showToast('Error agregado');
+    }
+    function toggleErr(id) { const x = state.errorLogs.find(e => e.id === id); if (x) x.resolved = !x.resolved; saveState(); renderExams(); }
+    function delErr(id) { state.errorLogs = state.errorLogs.filter(e => e.id !== id); saveState(); renderExams(); }
+
+    // =========================================================================
+    // 6. POMODORO POR CATEGORÍA
+    // =========================================================================
+    let pomoTag = '2P Teoría', pomoSec = 1500, pomoInit = 1500, pomoInt = null, pomoBreak = false;
+
+    function fmtMS(s) { return `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`; }
+
+    function setPomoTag(tag) {
+      pomoTag = tag;
+      updatePomoUI();
+    }
+
+    function setPomoPreset(mins, isBrk) {
+      clearInterval(pomoInt); pomoInt = null;
+      pomoBreak = isBrk; pomoInit = mins * 60; pomoSec = pomoInit;
+      document.getElementById('pomo-toggle-btn').textContent = 'Iniciar';
+      updatePomoUI();
+    }
+
+    function applyCustomPomo() {
+      const v = Math.max(1, Math.min(180, parseInt(document.getElementById('pomo-custom-min').value) || 25));
+      setPomoPreset(v, false);
+    }
+
+    function updatePomoUI() {
+      const t = fmtMS(pomoSec);
+      document.getElementById('pomo-big-display').textContent = t;
+      document.getElementById('sidebar-pomo-badge').textContent = t;
+      document.getElementById('mobile-pomo-badge').textContent = t;
+      document.getElementById('pomo-status-label').textContent = pomoBreak ? 'Descanso' : `Bloque de Estudio · ${pomoTag}`;
+      document.getElementById('pomo-cnt-1p').textContent = state.pomoCounts['1P'] || 0;
+      document.getElementById('pomo-cnt-2p-prac').textContent = state.pomoCounts['2P Práctica'] || 0;
+      document.getElementById('pomo-cnt-2p-teo').textContent = state.pomoCounts['2P Teoría'] || 0;
+
+      document.querySelectorAll('.ptag-btn').forEach(b => {
+        const active = b.dataset.ptag === pomoTag;
+        b.className = active
+          ? 'ptag-btn px-3.5 py-1.5 rounded-xl text-xs font-bold border bg-violet-600 text-white border-violet-600 transition'
+          : 'ptag-btn px-3.5 py-1.5 rounded-xl text-xs font-bold border bg-slate-100 dark:bg-slate-800 text-slate-500 border-slate-200 dark:border-slate-700 transition';
+      });
+    }
+
+    function togglePomodoro() {
+      const btn = document.getElementById('pomo-toggle-btn');
+      if (pomoInt) { clearInterval(pomoInt); pomoInt = null; btn.textContent = 'Continuar'; }
+      else {
+        btn.textContent = 'Pausar';
+        pomoInt = setInterval(() => {
+          if (pomoSec > 0) { pomoSec--; updatePomoUI(); }
+          else {
+            clearInterval(pomoInt); pomoInt = null; btn.textContent = 'Iniciar';
+            if (!pomoBreak) {
+              state.pomoCounts[pomoTag] = (state.pomoCounts[pomoTag] || 0) + 1;
+              saveState();
+            }
+            updatePomoUI();
+            showToast(pomoBreak ? '¡Fin del descanso!' : `¡Pomodoro de ${pomoTag} completado!`);
+          }
+        }, 1000);
+      }
+    }
+
+    function resetPomodoro() { setPomoPreset(pomoInit / 60, pomoBreak); }
+
+    // =========================================================================
+    // 7. EXPORTAR / IMPORTAR JSON
+    // =========================================================================
+    function exportData() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = `am2_plan_2p_${new Date().toISOString().slice(0,10)}.json`;
+      a.click(); URL.revokeObjectURL(url);
+      showToast('Respaldo JSON exportado');
+    }
+
+    function importData(e) {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = ev => {
+        try {
+          state = { ...createInitialState(), ...JSON.parse(ev.target.result) };
+          saveState(); applyTheme(); applyFcFilters(); switchTab(currentTab); updatePomoUI();
+          showToast('Respaldo importado');
+        } catch { showToast('Archivo JSON inválido'); }
+      };
+      r.readAsText(f); e.target.value = '';
+    }
+
+    // =========================================================================
+    // INICIALIZACIÓN
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      applyTheme();
+      applyFcFilters();
+      updatePomoUI();
+      switchTab('dashboard');
+      setTimeout(() => renderMath(document.body), 300);
+    });
+  </script>
+</body>
+</html>
